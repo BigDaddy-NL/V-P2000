@@ -75,6 +75,14 @@
           "description": "Alleen voor dit blok (leeg = alle blokken)."
         }
       }
+    },
+    "tv_aan_laten": {
+      "name": "TV blijven tonen",
+      "description": "Zet de timer van de TV-melding stop: de melding blijft op de TV staan."
+    },
+    "tv_stoppen": {
+      "name": "TV-melding stoppen",
+      "description": "Haalt de TV-melding nu weg; de TV gaat terug naar waar hij was (of uit)."
     }
   }
 }

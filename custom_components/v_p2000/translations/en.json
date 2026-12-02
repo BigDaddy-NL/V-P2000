@@ -75,6 +75,14 @@
           "description": "Only for this block (empty = all blocks)."
         }
       }
+    },
+    "tv_aan_laten": {
+      "name": "Keep showing on TV",
+      "description": "Stops the TV alert timer: the alert stays on the TV."
+    },
+    "tv_stoppen": {
+      "name": "Stop TV alert",
+      "description": "Removes the TV alert now; the TV returns to what it was doing (or turns off)."
     }
   }
 }

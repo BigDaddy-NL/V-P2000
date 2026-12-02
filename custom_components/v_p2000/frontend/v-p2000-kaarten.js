@@ -148,11 +148,75 @@ class Editor extends HTMLElement {
   }
 }
 
-customElements.define('v-p2000-lijst-card', Lijst);
-customElements.define('v-p2000-kaart-card', Kaart);
-customElements.define('v-p2000-kaart-editor', Editor);
+
+// TV-kaart: wordt via Cast op de TV getoond (dashboard "v-p2000-tv"). Groot en leesbaar van de bank af.
+class TvKaart extends HTMLElement {
+  setConfig(c) { this.config = c || {}; }
+  set hass(h) { const eerst = !this._hass; this._hass = h; if (eerst) this.start(); }
+  getCardSize() { return 12; }
+  async start() {
+    this.attachShadow({ mode: 'open' });
+    this.shadowRoot.innerHTML = `<style>
+      :host{display:block;height:100vh}.tv{display:grid;grid-template-columns:38% 62%;height:100vh;background:#0f1720;color:#e6edf3;font-family:system-ui,sans-serif}
+      .links{padding:4vh 3vw;display:flex;flex-direction:column;gap:2vh;overflow:hidden}.kop{display:flex;gap:1.2vw;align-items:center}
+      .prio{font-size:5vh;font-weight:800;padding:.4vh 1.2vw;border-radius:1vh;background:#2a3848}.prio.p1{background:#e5484d}.prio.p2{background:#f0883e;color:#111}
+      .ic{font-size:6vh}.plaats{font-size:5vh;font-weight:700}.titel{font-size:4.2vh;line-height:1.25;overflow-wrap:anywhere}
+      .ruw{font-size:2.4vh;color:#93a4b5;overflow-wrap:anywhere}.route{font-size:3.4vh;font-weight:600;color:#ffd60a}
+      .voet{margin-top:auto;font-size:2.4vh;color:#93a4b5}.aftel{font-size:3vh;color:#e6edf3}#k{width:100%;height:100vh}
+      .rust{display:flex;align-items:center;justify-content:center;height:100vh;font-size:4vh;color:#93a4b5;background:#0f1720}</style>
+      <link rel="stylesheet" href="${BASIS}maplibre-gl.css"><div id="vak"></div>`;
+    await this.laad();
+    this._hass.connection.subscribeMessage(() => this.laad(), { type: 'v_p2000/tv_abonneer' }).then(u => { this.stop = u; });
+    this.klok = setInterval(() => this.aftellen(), 1000);
+  }
+  disconnectedCallback() { this.stop?.(); clearInterval(this.klok); }
+  aftellen() {
+    const el = this.shadowRoot.getElementById('aftel'); if (!el || !this.data) return;
+    if (!this.data.tot) { el.textContent = 'Blijft staan'; return; }
+    const s = Math.max(0, Math.round(this.data.tot - Date.now() / 1000));
+    el.textContent = `Verdwijnt over ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  async laad() {
+    let d; try { d = await this._hass.callWS({ type: 'v_p2000/tv' }); } catch { d = { actief: false }; }
+    this.data = d;
+    const vak = this.shadowRoot.getElementById('vak');
+    if (!d.actief) { vak.innerHTML = `<div class="rust">🚨 V-P2000 · geen actieve melding</div>`; return; }
+    const m = d.melding, prio = String(m.melding || '').match(/^\s*(A0|A1|A2|B1|B2|P\s?[1-3])\b/)?.[1]?.replace(/\s/, '') || '';
+    const p = /^(A0|A1|P1)$/.test(prio) ? 'p1' : /^(A2|P2)$/.test(prio) ? 'p2' : '';
+    const titel = m.titel || m.tekstmelding || m.melding;
+    vak.innerHTML = `<div class="tv"><div class="links">
+      <div class="kop"><span class="ic">${ICOON[soortVan(m)] || '🚨'}</span>${prio ? `<span class="prio ${p}">${esc(prio)}</span>` : ''}<span class="plaats">${esc(m.plaats || '')}</span></div>
+      <div class="titel">${esc(titel)}</div>${titel !== m.melding ? `<div class="ruw">${esc(m.melding)}</div>` : ''}
+      ${d.route ? `<div class="route">🚗 ${esc(d.route.afstand_km)} km · ${esc(d.route.minuten)} min rijden</div>` : ''}
+      <div class="voet"><div class="aftel" id="aftel"></div>Druk op <b>Terug</b> op de afstandsbediening om verder te kijken.</div>
+    </div><div id="k"></div></div>`;
+    this.aftellen();
+    if (!d.naar) return;
+    await laadMaplibre();
+    const k = new maplibregl.Map({ container: this.shadowRoot.getElementById('k'), style: 'https://tiles.openfreemap.org/styles/dark', center: [d.naar.lon, d.naar.lat], zoom: 12, interactive: false, attributionControl: false, fadeDuration: 0 });
+    k.on('load', () => {
+      const lijn = d.route?.lijn;
+      if (lijn) {
+        k.addSource('r', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: lijn } } });
+        k.addLayer({ id: 'r2', type: 'line', source: 'r', paint: { 'line-color': '#0f1720', 'line-width': 10 } });
+        k.addLayer({ id: 'r', type: 'line', source: 'r', paint: { 'line-color': '#ffd60a', 'line-width': 6 } });
+      }
+      new maplibregl.Marker({ color: '#e5484d', scale: 1.6 }).setLngLat([d.naar.lon, d.naar.lat]).addTo(k);
+      new maplibregl.Marker({ color: '#4c9aff', scale: 1.2 }).setLngLat([d.thuis.lon, d.thuis.lat]).addTo(k);
+      const pts = (lijn || []).concat([[d.naar.lon, d.naar.lat], [d.thuis.lon, d.thuis.lat]]);
+      const b = pts.reduce((a, [x, y]) => [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)], [180, 90, -180, -90]);
+      k.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, maxZoom: 15, duration: 0 });
+    });
+  }
+}
+
+// ook geladen als dashboard-resource (voor Cast): dan niet dubbel registreren
+for (const [n, k] of [['v-p2000-lijst-card', Lijst], ['v-p2000-kaart-card', Kaart], ['v-p2000-kaart-editor', Editor], ['v-p2000-tv-card', TvKaart]])
+  if (!customElements.get(n)) customElements.define(n, k);
 window.customCards = window.customCards || [];
+if (!window.customCards.some(c => c.type === 'v-p2000-lijst-card')) {
 const n0 = taal({ language: navigator.language });
 window.customCards.push(
   { type: 'v-p2000-lijst-card', name: 'V-P2000 – ' + n0.lijst, description: n0.lijstBesch, preview: true },
   { type: 'v-p2000-kaart-card', name: 'V-P2000 – ' + n0.kaart, description: n0.kaartBesch, preview: true });
+}

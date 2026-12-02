@@ -75,6 +75,14 @@
           "description": "Nur für diesen Block (leer = alle Blöcke)."
         }
       }
+    },
+    "tv_aan_laten": {
+      "name": "Auf dem TV anzeigen lassen",
+      "description": "Stoppt den Timer der TV-Meldung: die Meldung bleibt auf dem TV."
+    },
+    "tv_stoppen": {
+      "name": "TV-Meldung beenden",
+      "description": "Entfernt die TV-Meldung jetzt; der TV kehrt zurück (oder schaltet aus)."
     }
   }
 }

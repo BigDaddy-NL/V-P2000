@@ -18,3 +18,7 @@ licht_aan_laten:
       example: eigen_post
       selector:
         text:
+
+tv_aan_laten:
+
+tv_stoppen:

@@ -20,7 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
-from .const import CONF_BLOKKEN, CONF_SERVER, DEFAULT_SERVER, DOMAIN, SIGNAL_MELDING, USER_AGENT
+from .const import CONF_BLOKKEN, CONF_SERVER, DEFAULT_SERVER, DOMAIN, SIGNAL_MELDING, SIGNAL_TV, TV_DASHBOARD, USER_AGENT
 from .logic import slugify, SOORTEN
 
 _CAPCODE = vol.All(vol.Coerce(str), vol.Match(r"^\d{3,9}$"))
@@ -65,6 +65,9 @@ BLOK_SCHEMA = vol.Schema({
         vol.Optional("telefoon"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("diensten", default=[]): _ENTITEITEN,
             vol.Optional("kritiek", default=False): bool}),
         vol.Optional("script"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("entities", default=[]): _ACTIES}),
+        vol.Optional("tv"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("schermen", default=[]): _ENTITEITEN,
+            vol.Optional("stroom", default=""): vol.Any("", vol.Match(r"^media_player\.[a-z0-9_]+$")),
+            vol.Optional("minuten", default=30): vol.All(vol.Coerce(int), vol.Range(min=0, max=240)), vol.Optional("na", default="stop"): vol.In(["stop", "uit"])}),
         vol.Optional("voorwaarde"): vol.Schema({vol.Optional("alleen_thuis", default=False): bool, vol.Optional("personen", default=[]): _ENTITEITEN}),
     }, extra=vol.REMOVE_EXTRA),
 }, extra=vol.REMOVE_EXTRA)
@@ -116,7 +119,8 @@ def schoon_blokken(ruw: list[dict]) -> list[dict]:
 
 @callback
 def registreer(hass: HomeAssistant) -> None:
-    for cmd in (ws_config, ws_opslaan, ws_meldingen, ws_helis, ws_boom, ws_capcodes, ws_zoek, ws_abonneer, ws_test, ws_licht_aan_laten):
+    for cmd in (ws_config, ws_opslaan, ws_meldingen, ws_helis, ws_boom, ws_capcodes, ws_zoek, ws_abonneer, ws_test, ws_licht_aan_laten,
+                ws_tv, ws_tv_abonneer, ws_tv_aan_laten, ws_tv_stoppen):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -133,6 +137,7 @@ async def ws_config(hass: HomeAssistant, conn: websocket_api.ActiveConnection, m
         "admin": conn.user.is_admin, "bron": "server" if p.stream_connected else ("alarmeringdroid" if p.connected else None),
         "notify": sorted(f"notify.{n}" for n in hass.services.async_services().get("notify", {}) if n not in ("notify", "send_message", "persistent_notification")),
         "mqtt": "mqtt" in hass.config.components,
+        "tv_dashboard": TV_DASHBOARD,
         "rest_commands": sorted(f"rest_command.{n}" for n in hass.services.async_services().get("rest_command", {}) if n != "reload"),
     })
 
@@ -214,3 +219,47 @@ async def ws_test(hass, conn, msg) -> None:
 @websocket_api.async_response
 async def ws_licht_aan_laten(hass, conn, msg) -> None:
     conn.send_result(msg["id"], {"geannuleerd": _entry(hass).runtime_data.acties.licht_aan_laten(msg.get("blok"))})
+
+
+# ---- TV-scherm (de kaart op het TV-dashboard vraagt hier wat er getoond moet worden) ----
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/tv"})
+@websocket_api.async_response
+async def ws_tv(hass, conn, msg) -> None:
+    e = _entry(hass)
+    tv = e.runtime_data.acties.tv if e else None
+    if not tv:
+        conn.send_result(msg["id"], {"actief": False})
+        return
+    m = tv["melding"]
+    thuis = {"lat": hass.config.latitude, "lon": hass.config.longitude}
+    uit = {"actief": True, "melding": m, "tot": tv["tot"], "thuis": thuis, "route": None}
+    try:
+        lat, lon = float(m.get("latitude")), float(m.get("longitude"))
+        uit["naar"] = {"lat": lat, "lon": lon}
+        uit["route"] = await _haal(hass, "/api/route", {"van": f"{thuis['lat']:.6f},{thuis['lon']:.6f}", "naar": f"{lat:.6f},{lon:.6f}"})
+    except (TypeError, ValueError, websocket_api.HomeAssistantError):
+        pass
+    conn.send_result(msg["id"], uit)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/tv_abonneer"})
+@callback
+def ws_tv_abonneer(hass, conn, msg) -> None:
+    @callback
+    def stuur() -> None:
+        conn.send_message(websocket_api.event_message(msg["id"], {"wijziging": True}))
+    conn.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_TV, stuur)
+    conn.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/tv_aan_laten"})
+@websocket_api.async_response
+async def ws_tv_aan_laten(hass, conn, msg) -> None:
+    conn.send_result(msg["id"], {"ok": _entry(hass).runtime_data.acties.tv_aan_laten()})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/tv_stoppen"})
+@websocket_api.async_response
+async def ws_tv_stoppen(hass, conn, msg) -> None:
+    await _entry(hass).runtime_data.acties.tv_stoppen()
+    conn.send_result(msg["id"], {"ok": True})

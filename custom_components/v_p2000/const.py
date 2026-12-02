@@ -2,7 +2,7 @@
 
 DOMAIN = "v_p2000"
 NAME = "V-P2000"
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 
 EVENT_ALARM = f"{DOMAIN}_alarm"
 
@@ -16,6 +16,8 @@ CONF_SERVER = "server_url"
 CONF_BLOKKEN = "blokken"
 SIGNAL_MELDING = f"{DOMAIN}_melding"  # elke servermelding, voor het paneel en de kaarten
 PANEEL_URL = "v-p2000"
+TV_DASHBOARD = "v-p2000-tv"  # dashboard dat via Cast op de TV wordt getoond
+SIGNAL_TV = f"{DOMAIN}_tv"
 STATIC_URL = "/v_p2000_static"
 
 # Eigen V-P2000-server (live verbinding). Leeg = alleen AlarmeringDroid.

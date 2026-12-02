@@ -38,6 +38,7 @@ const T = {
     perLamp: 'Per lamp: knipperen (signalering) of gewoon aan (werklicht), met eigen kleur en helderheid.', knipper: 'Knipperen', vastAan: 'Aan', knipperSec: 'Knipperen gedurende', naKnipperen: 'Na het knipperen', blijftAan: 'blijft aan', gaatUit: 'gaat uit', seconden: 'seconden', lichtkrant: '🔤 Lichtkrant', lichtkrantUitleg: 'Toont de titel van de melding op een lichtkrant of display. Kies hoe je lichtkrant in Home Assistant staat: als melddienst (bv. Awtrix, notify.xxx), als tekst-entiteit (text./input_text.) of via MQTT. Bij MQTT zet je {tekst} in het bericht waar de tekst moet komen.', lkSoort: 'Soort', lkNotify: 'Melddienst (notify)', lkTekst: 'Tekst-entiteit', lkMqtt: 'MQTT', lkDoel: 'Lichtkrant', lkTopic: 'MQTT-topic', lkPayload: 'Bericht (leeg = alleen de tekst)', lkWat: 'Wat tonen', titel: 'Titel (leesbaar)',
     aanActies: 'Bij alarm ook uitvoeren (bv. Loxone, script)', uitActies: 'Bij uitgaan uitvoeren', timerHelper: 'Timer-helper (optioneel)', timerUitleg: 'Kies je eigen timer (bv. timer.p2000_licht_uit) als je die op je dashboard gebruikt of met een script annuleert. Leeg = V-P2000 houdt de tijd zelf bij.', geenTimer: 'geen (V-P2000 zelf)', sjabloon: 'Eigen sjabloon', sjabloonUitleg: 'Jinja-sjabloon zoals in een automation. Beschikbaar: melding_origineel (ruwe tekst), titel, melding (alle gegevens).', pauze: 'Pauze tussen omroepen', 
     spraakTekst: 'Zoals een meldkamer (V-P2000)', ookSchakelaars: 'ook schakelaars en hulpentiteiten tonen', 
+    tv: '📺 Melding op de TV', tvUitleg: 'Toont de melding, een kaart en de rijroute vanaf je huis op de TV (via Cast: Chromecast, Google TV, veel LG/Sony-tv\'s, Fire TV met Cast). Met Terug op de afstandsbediening kijk je verder. Optioneel zet V-P2000 de TV aan en na afloop weer terug of uit.', tvSchermen: 'Cast-apparaten', tvStroom: 'TV aan/uit via (optioneel)', geenStroom: 'niet aan/uit zetten', tvMinuten: 'Weghalen na', tvNa: 'Daarna', tvNaStop: 'terug naar wat hij deed', tvNaUit: 'TV uit', tvKlaar: 'TV-scherm klaarzetten in HA', tvKlaarUitleg: 'Eenmalig: maakt een verborgen dashboard aan dat V-P2000 op de TV toont.', tvKlaarOk: 'TV-scherm staat klaar', minNooit: 'nooit (blijft staan)', 
     kiesGebied: 'Vul een adres in of tik op de kaart', leegFout: 'Kies capcodes of een gebied (of allebei)', punt: 'gekozen punt', rond: 'rond',
   },
   en: {
@@ -70,6 +71,7 @@ const T = {
     perLamp: 'Per light: flash (signalling) or simply on (work light), each with its own colour and brightness.', knipper: 'Flash', vastAan: 'On', knipperSec: 'Flash for', naKnipperen: 'After flashing', blijftAan: 'stays on', gaatUit: 'turns off', seconden: 'seconds', lichtkrant: '🔤 Message board', lichtkrantUitleg: 'Shows the alert title on an LED message board or display. Choose how it exists in Home Assistant: as a notify service (e.g. Awtrix, notify.xxx), as a text entity (text./input_text.) or via MQTT. For MQTT put {tekst} in the message where the text should go.', lkSoort: 'Type', lkNotify: 'Notify service', lkTekst: 'Text entity', lkMqtt: 'MQTT', lkDoel: 'Message board', lkTopic: 'MQTT topic', lkPayload: 'Message (empty = text only)', lkWat: 'What to show', titel: 'Title (readable)',
     aanActies: 'Also run on alarm (e.g. Loxone, script)', uitActies: 'Run when switching off', timerHelper: 'Timer helper (optional)', timerUitleg: 'Choose your own timer (e.g. timer.p2000_licht_uit) if you show it on a dashboard or cancel it with a script. Empty = V-P2000 keeps time itself.', geenTimer: 'none (V-P2000 itself)', sjabloon: 'Own template', sjabloonUitleg: 'Jinja template as in an automation. Available: melding_origineel (raw text), titel, melding (all data).', pauze: 'Pause between announcements', 
     spraakTekst: 'Like a dispatch centre (V-P2000)', ookSchakelaars: 'also show switches and helpers', 
+    tv: '📺 Alert on the TV', tvUitleg: 'Shows the alert, a map and the driving route from your home on the TV (via Cast: Chromecast, Google TV, many LG/Sony TVs, Fire TV with Cast). Press Back on the remote to continue watching. Optionally V-P2000 turns the TV on and back or off afterwards.', tvSchermen: 'Cast devices', tvStroom: 'TV on/off via (optional)', geenStroom: 'do not switch on/off', tvMinuten: 'Remove after', tvNa: 'Then', tvNaStop: 'back to what it was doing', tvNaUit: 'TV off', tvKlaar: 'Set up TV screen in HA', tvKlaarUitleg: 'One-off: creates a hidden dashboard that V-P2000 shows on the TV.', tvKlaarOk: 'TV screen is ready', minNooit: 'never (stays)', 
     kiesGebied: 'Enter an address or tap the map', leegFout: 'Choose codes or an area (or both)', punt: 'chosen point', rond: 'around',
   },
   de: {
@@ -102,6 +104,7 @@ const T = {
     perLamp: 'Pro Lampe: blinken (Signalisierung) oder einfach an (Arbeitslicht), jeweils mit eigener Farbe und Helligkeit.', knipper: 'Blinken', vastAan: 'An', knipperSec: 'Blinken für', naKnipperen: 'Nach dem Blinken', blijftAan: 'bleibt an', gaatUit: 'geht aus', seconden: 'Sekunden', lichtkrant: '🔤 Laufschrift', lichtkrantUitleg: 'Zeigt den Titel der Meldung auf einer Laufschrift oder einem Display. Wähle, wie sie in Home Assistant eingebunden ist: als Benachrichtigungsdienst (z. B. Awtrix, notify.xxx), als Text-Entität (text./input_text.) oder per MQTT. Bei MQTT setzt du {tekst} in die Nachricht, wo der Text stehen soll.', lkSoort: 'Art', lkNotify: 'Benachrichtigungsdienst', lkTekst: 'Text-Entität', lkMqtt: 'MQTT', lkDoel: 'Laufschrift', lkTopic: 'MQTT-Topic', lkPayload: 'Nachricht (leer = nur Text)', lkWat: 'Was anzeigen', titel: 'Titel (lesbar)',
     aanActies: 'Bei Alarm auch ausführen (z. B. Loxone, Skript)', uitActies: 'Beim Ausschalten ausführen', timerHelper: 'Timer-Helfer (optional)', timerUitleg: 'Wähle deinen eigenen Timer (z. B. timer.p2000_licht_uit), wenn du ihn im Dashboard zeigst oder per Skript abbrichst. Leer = V-P2000 zählt selbst.', geenTimer: 'keiner (V-P2000 selbst)', sjabloon: 'Eigene Vorlage', sjabloonUitleg: 'Jinja-Vorlage wie in einer Automation. Verfügbar: melding_origineel (Rohtext), titel, melding (alle Daten).', pauze: 'Pause zwischen Durchsagen', 
     spraakTekst: 'Wie eine Leitstelle (V-P2000)', ookSchakelaars: 'auch Schalter und Helfer anzeigen', 
+    tv: '📺 Meldung auf dem TV', tvUitleg: 'Zeigt die Meldung, eine Karte und die Route von zu Hause auf dem TV (per Cast: Chromecast, Google TV, viele LG/Sony-TVs, Fire TV mit Cast). Mit Zurück auf der Fernbedienung schaust du weiter. Optional schaltet V-P2000 den TV ein und danach zurück oder aus.', tvSchermen: 'Cast-Geräte', tvStroom: 'TV an/aus über (optional)', geenStroom: 'nicht ein-/ausschalten', tvMinuten: 'Entfernen nach', tvNa: 'Danach', tvNaStop: 'zurück zum vorherigen', tvNaUit: 'TV aus', tvKlaar: 'TV-Bildschirm in HA einrichten', tvKlaarUitleg: 'Einmalig: legt ein verstecktes Dashboard an, das V-P2000 auf dem TV zeigt.', tvKlaarOk: 'TV-Bildschirm ist bereit', minNooit: 'nie (bleibt)', 
     kiesGebied: 'Adresse eingeben oder auf die Karte tippen', leegFout: 'Codes oder ein Gebiet wählen (oder beides)', punt: 'gewählter Punkt', rond: 'um',
   }
 };
@@ -374,7 +377,7 @@ class VP2000Panel extends HTMLElement {
       const a = b.acties || {}, delen = [];
       if (b.capcodes?.length) delen.push(`${b.capcodes.length} capcode${b.capcodes.length > 1 ? 's' : ''}`);
       if (b.lat != null) delen.push(`${b.vorm === 'rechthoek' ? `${b.breedte_m / 1000} × ${b.hoogte_m / 1000} km` : `${b.straal_m / 1000} km`} ${this.t('rond')} ${b.adres || this.t('punt')}`);
-      const ic = [a.lampen?.aan ? (Object.values(a.lampen.per || {}).some(p => p.knipperen) ? '🚨' : '💡') : '', a.lichtkrant?.aan ? '🔤' : '', a.omroep?.aan ? '🔊' : '', a.telefoon?.aan ? '📱' : '', a.script?.aan ? '▶' : '', a.voorwaarde?.alleen_thuis ? '🏠' : ''].join(' ');
+      const ic = [a.lampen?.aan ? (Object.values(a.lampen.per || {}).some(p => p.knipperen) ? '🚨' : '💡') : '', a.lichtkrant?.aan ? '🔤' : '', a.tv?.aan ? '📺' : '', a.omroep?.aan ? '🔊' : '', a.telefoon?.aan ? '📱' : '', a.script?.aan ? '▶' : '', a.voorwaarde?.alleen_thuis ? '🏠' : ''].join(' ');
       return `<div class="blok${b.actief ? '' : ' uit'}" data-i="${i}">${admin ? `<div class="pijl"><button data-op="${i}" ${i ? '' : 'disabled'}>▲</button><button data-neer="${i}" ${i < this.blokken.length - 1 ? '' : 'disabled'}>▼</button></div>` : ''}
         <div class="bmid"><div class="bnaam">${esc(b.naam)}</div><div class="binfo">${esc(delen.join(' · '))}</div></div><div>${ic}</div></div>`;
     }).join('');
@@ -427,6 +430,7 @@ class VP2000Panel extends HTMLElement {
     O.sjabloon ||= ''; O.pauze_sec ??= 20;
     const P = a.telefoon ||= { aan: false, diensten: [], kritiek: true };
     const S = a.script ||= { aan: false, entities: [] };
+    const TV = a.tv ||= { aan: false, schermen: [], stroom: '', minuten: 30, na: 'stop' };
     const V = a.voorwaarde ||= { alleen_thuis: false, personen: [] };
     const tts = Object.keys(this._hass.states).filter(e => e.startsWith('tts.'));
     const maat = (id, label, mn, mx) => `<div class="maatveld"><span>${t(label)}</span>
@@ -486,6 +490,11 @@ class VP2000Panel extends HTMLElement {
         <label class="veld" id="lkDoelR"><span>${t('lkDoel')}</span><select id="lkDoel"></select></label>
         <div id="lkMqttR"><label class="veld"><span>${t('lkTopic')}</span><input id="lkTopic" maxlength="200" value="${esc(LK.topic)}" placeholder="awtrix/custom/p2000"></label>
           <label class="veld"><span>${t('lkPayload')}</span><input id="lkPayload" maxlength="500" value="${esc(LK.payload)}" placeholder='{"text":"{tekst}","duration":60,"color":"#FF0000"}'></label></div>`)}
+      ${sectie('tv', TV.aan, 'tv', 'tvUitleg', `${this.kiezer('kTv', ['media_player'], TV.schermen).replace('<div class="caplijst">', '<div class="caplijst" data-cast>')}
+        <label class="veld"><span>${t('tvStroom')}</span><select id="tvStroom"><option value="">${t('geenStroom')}</option>${Object.keys(this._hass.states).filter(e => e.startsWith('media_player.')).map(e => `<option value="${esc(e)}" ${TV.stroom === e ? 'selected' : ''}>${esc(this._hass.states[e].attributes.friendly_name || e)}</option>`).join('')}</select></label>
+        <div class="rij wrap"><label class="veld" style="flex:1"><span>${t('tvMinuten')}: <b id="tTv"></b></span><input type="range" id="tvMin" min="0" max="120" step="5" value="${TV.minuten}"></label>
+          <label>${t('tvNa')} <select id="tvNa"><option value="stop" ${TV.na !== 'uit' ? 'selected' : ''}>${t('tvNaStop')}</option><option value="uit" ${TV.na === 'uit' ? 'selected' : ''}>${t('tvNaUit')}</option></select></label></div>
+        <div class="rij"><button type="button" id="btnTvKlaar">${t('tvKlaar')}</button><span class="zacht klein" id="tvKlaarSt">${t('tvKlaarUitleg')}</span></div>`)}
       ${sectie('script', S.aan, 'script', 'scriptUitleg', this.kiezer('kS', ['script', 'scene'], S.entities, this.cfg.rest_commands || []))}
       ${sectie('voorwaarde', V.alleen_thuis, 'voorwaarde', 'voorwaardeUitleg', this.kiezer('kV', ['person'], V.personen))}
       <div class="rij"><button type="button" id="btnTest">${t('test')}</button><button type="button" class="i" data-i="u-test">i</button></div>
@@ -616,6 +625,26 @@ class VP2000Panel extends HTMLElement {
     $('#lkSoort').onchange = lkTeken; lkTeken();
     // acties: live labels
     const lab = () => { $('#tKs').textContent = $('#lKs').value + ' ' + this.t('seconden'); $('#tOp').textContent = $('#oPauze').value + ' s'; const u = +$('#lUit').value; $('#tLu').textContent = u ? `${u} ${this.t('minuten')}` : this.t('nietUit'); $('#tOv').textContent = $('#oVolLaten').checked ? '—' : $('#oVol').value + '%'; };
+    // TV: alleen Cast-apparaten in de lijst (andere kunnen geen dashboard tonen)
+    const reg = this._hass.entities || {};
+    dlg.querySelectorAll('#kTv label[data-z]').forEach(l => { const e = l.querySelector('input').value; if (reg[e] && reg[e].platform !== 'cast' && !TV.schermen.includes(e)) l.remove(); });
+    const tvLab = () => { const v = +$('#tvMin').value; $('#tTv').textContent = v ? `${v} ${this.t('minuten')}` : this.t('minNooit'); };
+    $('#tvMin').oninput = tvLab; tvLab();
+    $('#btnTvKlaar').onclick = async () => {
+      const st = $('#tvKlaarSt'); st.textContent = '…';
+      try {
+        const pad = this.cfg.tv_dashboard || 'v-p2000-tv';
+        const lijst = await this._hass.callWS({ type: 'lovelace/dashboards/list' });
+        if (!lijst.some(d => d.url_path === pad)) await this._hass.callWS({ type: 'lovelace/dashboards/create', url_path: pad, title: 'P2000 TV', icon: 'mdi:television', show_in_sidebar: false, require_admin: false, mode: 'storage' });
+        await this._hass.callWS({ type: 'lovelace/config/save', url_path: pad, config: { views: [{ title: 'TV', path: 'tv', panel: true, cards: [{ type: 'custom:v-p2000-tv-card' }] }] } });
+        // de kaarten ook als dashboard-bron, zodat het Cast-scherm ze laadt
+        const bronnen = await this._hass.callWS({ type: 'lovelace/resources' }).catch(() => []);
+        const url = BASIS + 'v-p2000-kaarten.js';
+        const pad2 = new URL(url).pathname;
+        if (!bronnen.some(r => r.url.split('?')[0] === pad2)) await this._hass.callWS({ type: 'lovelace/resources/create', res_type: 'module', url: pad2 });
+        st.textContent = '✓ ' + this.t('tvKlaarOk');
+      } catch (e) { st.textContent = this.t('mislukt') + ': ' + (e.message || ''); }
+    };
     $('#lKs').oninput = lab; $('#lUit').oninput = lab; $('#oVol').oninput = lab; $('#oPauze').oninput = lab;
     $('#oTekst').onchange = e => { $('#oSjabloonR').hidden = e.target.value !== 'sjabloon'; };
     $('#oVolLaten').onchange = e => { $('#oVol').disabled = e.target.checked; lab(); };
@@ -636,6 +665,7 @@ class VP2000Panel extends HTMLElement {
         omroep: { aan: aan('omroep'), speakers: this.kiezerWaarde('kO'), tts: $('#oTts').value || '', volume: $('#oVolLaten').checked ? null : +$('#oVol').value, tekst: $('#oTekst').value, sjabloon: $('#oSjabloon').value, pauze_sec: +$('#oPauze').value, herhalen: +$('#oHer').value },
         telefoon: { aan: aan('telefoon'), diensten: this.kiezerWaarde('kP'), kritiek: $('#pKrit').checked },
         script: { aan: aan('script'), entities: this.kiezerWaarde('kS') },
+        tv: { aan: aan('tv'), schermen: this.kiezerWaarde('kTv'), stroom: $('#tvStroom').value, minuten: +$('#tvMin').value, na: $('#tvNa').value },
         voorwaarde: { alleen_thuis: aan('voorwaarde'), personen: this.kiezerWaarde('kV') },
       };
       return b;

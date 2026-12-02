@@ -99,6 +99,17 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "test_alarm", _test_alarm, schema=TEST_SCHEMA)
     hass.services.async_register(DOMAIN, "licht_aan_laten", _licht_aan_laten, schema=vol.Schema({vol.Optional("groep"): cv.string}))
 
+    async def _tv_aan_laten(call: ServiceCall) -> None:
+        for e in hass.config_entries.async_loaded_entries(DOMAIN):
+            e.runtime_data.acties.tv_aan_laten()
+
+    async def _tv_stoppen(call: ServiceCall) -> None:
+        for e in hass.config_entries.async_loaded_entries(DOMAIN):
+            await e.runtime_data.acties.tv_stoppen()
+
+    hass.services.async_register(DOMAIN, "tv_aan_laten", _tv_aan_laten)
+    hass.services.async_register(DOMAIN, "tv_stoppen", _tv_stoppen)
+
     if DOMAIN in config:
         conf = config[DOMAIN]
         tekst = "\n".join(f"{naam}: {', '.join(str(c) for c in codes)}" for naam, codes in conf[CONF_GROEPEN].items())

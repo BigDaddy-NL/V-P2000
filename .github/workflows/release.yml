@@ -8,7 +8,7 @@ jobs:
   zip:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Zip van de integratie (HACS installeert deze)
         run: cd custom_components/v_p2000 && zip -r ../../v_p2000.zip . -x '__pycache__/*'
       - name: Aan de release hangen

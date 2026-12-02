@@ -4,6 +4,7 @@ acties = {
   "lampen":   {"aan", "entities", "per": {entity: {"kleur", "helderheid", "knipperen"}}, "knipper_sec", "na_knipperen": aan|uit,
                "uit_na_min": 0=niet, "alleen_donker"}   (per lamp: signalering = knipperen in een kleur, werklicht = gewoon aan)
   "lichtkrant": {"aan", "soort": notify|tekst|mqtt, "doel", "topic", "payload" (met {tekst}), "tekst": titel|ruw},
+  "tv":       {"aan", "schermen": [media_player (Cast)], "stroom": media_player (TV aan/uit, optioneel), "minuten": 30, "na": stop|uit}
   "omroep":   {"aan", "speakers", "tts", "volume": 0-100 of None, "tekst": leesbaar|ruw, "herhalen": 1-3},
   "telefoon": {"aan", "diensten": ["notify.mobile_app_..."], "kritiek"},
   "script":   {"aan", "entities": ["script.x", "scene.y"]},
@@ -15,14 +16,19 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Any
 from urllib.parse import quote
 
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.template import Template
 
+from .const import SIGNAL_TV, TV_DASHBOARD
+
 _LOGGER = logging.getLogger(__name__)
+time_now = time.time
 
 KLEUREN = {"rood": {"rgb_color": [255, 0, 0]}, "wit": {"color_temp_kelvin": 4000}, "oranje": {"rgb_color": [255, 120, 0]}, "blauw": {"rgb_color": [0, 80, 255]}}
 
@@ -37,6 +43,8 @@ class Acties:
         self.omroep_slot = asyncio.Lock()  # omroepen na elkaar, met pauze (zoals een automation in mode: queued)
         # timer-helpers: als zo'n timer afloopt, de uit-acties van de blokken die hem gebruiken uitvoeren
         self._unsub_timer = hass.bus.async_listen("timer.finished", self._timer_klaar)
+        self.tv: dict | None = None  # wat er nu op de TV staat (melding, tot wanneer, welke schermen)
+        self._tv_einde = None
 
     @callback
     def stop(self) -> None:
@@ -44,6 +52,8 @@ class Acties:
             cancel()
         self.timers.clear()
         self._unsub_timer()
+        if self._tv_einde:
+            self._tv_einde()
 
     async def _timer_klaar(self, event: Event) -> None:
         timer = event.data.get("entity_id")
@@ -101,6 +111,8 @@ class Acties:
             taken.append(self._telefoon(blok, tel, ev, log))
         if (lk := a.get("lichtkrant") or {}).get("aan"):
             taken.append(self._lichtkrant(lk, ev, log))
+        if (tv := a.get("tv") or {}).get("aan") and tv.get("schermen"):
+            taken.append(self._tv(tv, ev, log))
         if (sc := a.get("script") or {}).get("aan") and sc.get("entities"):
             taken.append(self._script(sc, ev, log))
         await asyncio.gather(*taken)
@@ -253,6 +265,58 @@ class Acties:
         for dienst in tel["diensten"]:
             naam = dienst.split(".", 1)[-1]
             await self._call("notify", naam, data, log, f"melding naar {naam}")
+
+    # ---- TV: melding met kaart en route via Cast op de TV, na X minuten weer weg ----
+    async def _tv(self, tv: dict, ev: dict, log: list[str]) -> None:
+        minuten = max(0, min(240, int(tv.get("minuten") or 30)))
+        self.tv = {"melding": ev, "schermen": tv["schermen"], "stroom": tv.get("stroom") or "", "na": tv.get("na") or "stop",
+                   "tot": (time_now() + minuten * 60) if minuten else None, "vorige": {}}
+        if tv.get("stroom"):
+            st = self.hass.states.get(tv["stroom"])
+            if st is not None:
+                self.tv["vorige"] = {"aan": st.state not in ("off", "standby", "unavailable"), "bron": st.attributes.get("source")}
+            await self._call("media_player", "turn_on", {"entity_id": tv["stroom"]}, log, "TV aan")
+        for scherm in tv["schermen"]:
+            await self._call("cast", "show_lovelace_view", {"entity_id": scherm, "dashboard_path": TV_DASHBOARD, "view_path": "tv"}, log, f"TV-scherm {scherm}")
+        async_dispatcher_send(self.hass, SIGNAL_TV)
+        if self._tv_einde:
+            self._tv_einde()
+            self._tv_einde = None
+        if minuten:
+            self._tv_einde = async_call_later(self.hass, minuten * 60, self._tv_klaar)
+            log.append(f"TV-melding verdwijnt over {minuten} min")
+
+    async def _tv_klaar(self, _now: Any = None) -> None:
+        """Einde: Cast stoppen (TV gaat terug naar waar hij was), of de TV uit als hij uit stond / zo ingesteld."""
+        self._tv_einde = None
+        tv, self.tv = self.tv, None
+        async_dispatcher_send(self.hass, SIGNAL_TV)
+        if not tv:
+            return
+        for scherm in tv["schermen"]:
+            await self._call("media_player", "turn_off", {"entity_id": scherm}, [], f"{scherm} stoppen")
+        if tv["stroom"]:
+            if tv["na"] == "uit" or not tv["vorige"].get("aan", True):
+                await self._call("media_player", "turn_off", {"entity_id": tv["stroom"]}, [], "TV uit")
+            elif tv["vorige"].get("bron"):
+                await self._call("media_player", "select_source", {"entity_id": tv["stroom"], "source": tv["vorige"]["bron"]}, [], "vorige bron")
+
+    @callback
+    def tv_aan_laten(self) -> bool:
+        """'Blijven tonen': de timer stoppen, de melding blijft op de TV staan."""
+        if self._tv_einde:
+            self._tv_einde()
+            self._tv_einde = None
+            if self.tv:
+                self.tv["tot"] = None
+            async_dispatcher_send(self.hass, SIGNAL_TV)
+            return True
+        return False
+
+    async def tv_stoppen(self) -> None:
+        if self._tv_einde:
+            self._tv_einde()
+        await self._tv_klaar()
 
     async def _script(self, sc: dict, ev: dict, log: list[str]) -> None:
         for e in sc["entities"]:
