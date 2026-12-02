@@ -1,0 +1,17 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip van de integratie (HACS installeert deze)
+        run: cd custom_components/v_p2000 && zip -r ../../v_p2000.zip . -x '__pycache__/*'
+      - name: Aan de release hangen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" v_p2000.zip --clobber

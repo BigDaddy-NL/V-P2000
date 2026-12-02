@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "V-P2000 einrichten",
+        "description": "Wähle die Quelle der Meldungen. Danach richtest du alles **visuell** im Panel **P2000** in der Seitenleiste ein: welche Pager-Codes oder welches Gebiet, und was passieren soll (Licht, Durchsage, Benachrichtigung aufs Handy).",
+        "data": {
+          "server_url": "V-P2000-Server",
+          "scan_interval": "Intervall AlarmeringDroid"
+        },
+        "data_description": {
+          "server_url": "Live-Quelle, schneller als Abfragen. Leer = nur AlarmeringDroid. Fällt der Server aus, übernimmt AlarmeringDroid automatisch.",
+          "scan_interval": "Nur für den Rückfall über AlarmeringDroid (kostenloser Dienst): mindestens 10 Sekunden."
+        }
+      }
+    },
+    "error": {
+      "server_ongeldig": "Die Adresse muss mit https:// oder http:// beginnen.",
+      "server_onbereikbaar": "Der V-P2000-Server antwortet nicht. Prüfe die Adresse oder lass das Feld leer, um nur AlarmeringDroid zu nutzen."
+    },
+    "abort": {
+      "single_instance_allowed": "V-P2000 ist bereits eingerichtet.",
+      "already_configured": "V-P2000 ist bereits eingerichtet.",
+      "ongeldige_yaml": "Die v_p2000-YAML-Konfiguration ist ungültig."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "V-P2000",
+        "description": "Quelle der Meldungen. Blöcke und Aktionen änderst du im Panel **P2000**.",
+        "data": {
+          "server_url": "V-P2000-Server",
+          "scan_interval": "Intervall AlarmeringDroid"
+        },
+        "data_description": {
+          "server_url": "Live-Quelle, schneller als Abfragen. Leer = nur AlarmeringDroid. Fällt der Server aus, übernimmt AlarmeringDroid automatisch.",
+          "scan_interval": "Nur für den Rückfall über AlarmeringDroid (kostenloser Dienst): mindestens 10 Sekunden."
+        }
+      }
+    },
+    "error": {
+      "server_ongeldig": "Die Adresse muss mit https:// oder http:// beginnen.",
+      "server_onbereikbaar": "Der V-P2000-Server antwortet nicht. Prüfe die Adresse oder lass das Feld leer, um nur AlarmeringDroid zu nutzen."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "verbinding": {
+        "name": "Verbindung"
+      }
+    }
+  },
+  "services": {
+    "test_alarm": {
+      "name": "Testalarm",
+      "description": "Löst ein Test-Event v_p2000_alarm aus, um eigene Automationen zu testen.",
+      "fields": {
+        "melding": {
+          "name": "Meldung",
+          "description": "Text der Testmeldung."
+        },
+        "groep": {
+          "name": "Block",
+          "description": "Block (z. B. meine_wache). Leer = erster Block."
+        }
+      }
+    },
+    "licht_aan_laten": {
+      "name": "Licht anlassen",
+      "description": "Bricht das automatische Ausschalten des Lichts nach einem Alarm ab (z. B. weil du zu Hause bist).",
+      "fields": {
+        "groep": {
+          "name": "Block",
+          "description": "Nur für diesen Block (leer = alle Blöcke)."
+        }
+      }
+    }
+  }
+}

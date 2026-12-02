@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up V-P2000",
+        "description": "Choose the alert source. Then set everything up **visually** in the **P2000** panel in the sidebar: which pager codes or which area, and what should happen (lights, announcement, phone notification).",
+        "data": {
+          "server_url": "V-P2000 server",
+          "scan_interval": "AlarmeringDroid interval"
+        },
+        "data_description": {
+          "server_url": "Live source, faster than polling. Empty = AlarmeringDroid only. If the server is down, AlarmeringDroid takes over automatically.",
+          "scan_interval": "Only for the AlarmeringDroid fallback (a free service): keep it at 10 seconds or more."
+        }
+      }
+    },
+    "error": {
+      "server_ongeldig": "The address must start with https:// or http://.",
+      "server_onbereikbaar": "The V-P2000 server does not respond. Check the address, or clear the field to use AlarmeringDroid only."
+    },
+    "abort": {
+      "single_instance_allowed": "V-P2000 is already set up.",
+      "already_configured": "V-P2000 is already set up.",
+      "ongeldige_yaml": "The v_p2000 YAML configuration is invalid."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "V-P2000",
+        "description": "Alert source. Blocks and actions are edited in the **P2000** panel.",
+        "data": {
+          "server_url": "V-P2000 server",
+          "scan_interval": "AlarmeringDroid interval"
+        },
+        "data_description": {
+          "server_url": "Live source, faster than polling. Empty = AlarmeringDroid only. If the server is down, AlarmeringDroid takes over automatically.",
+          "scan_interval": "Only for the AlarmeringDroid fallback (a free service): keep it at 10 seconds or more."
+        }
+      }
+    },
+    "error": {
+      "server_ongeldig": "The address must start with https:// or http://.",
+      "server_onbereikbaar": "The V-P2000 server does not respond. Check the address, or clear the field to use AlarmeringDroid only."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "verbinding": {
+        "name": "Connection"
+      }
+    }
+  },
+  "services": {
+    "test_alarm": {
+      "name": "Test alarm",
+      "description": "Fires a test v_p2000_alarm event to test your own automations.",
+      "fields": {
+        "melding": {
+          "name": "Alert",
+          "description": "Text of the test alert."
+        },
+        "groep": {
+          "name": "Block",
+          "description": "Block (e.g. my_station). Empty = first block."
+        }
+      }
+    },
+    "licht_aan_laten": {
+      "name": "Keep lights on",
+      "description": "Cancels switching the lights off automatically after an alarm (e.g. because you are home).",
+      "fields": {
+        "groep": {
+          "name": "Block",
+          "description": "Only for this block (empty = all blocks)."
+        }
+      }
+    }
+  }
+}

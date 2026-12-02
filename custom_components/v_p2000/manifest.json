@@ -1,0 +1,21 @@
+{
+  "domain": "v_p2000",
+  "name": "V-P2000",
+  "codeowners": [
+    "@BigDaddy-NL"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/BigDaddy-NL/V-P2000",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/BigDaddy-NL/V-P2000/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "2.4.0"
+}

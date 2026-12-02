@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "V-P2000 instellen",
+        "description": "Kies de bron van de meldingen. Daarna stel je alles **visueel** in via het paneel **P2000** in de zijbalk: welke capcodes of welk gebied, en wat er moet gebeuren (lampen, omroep, melding op je telefoon).",
+        "data": {
+          "server_url": "V-P2000-server",
+          "scan_interval": "Interval AlarmeringDroid"
+        },
+        "data_description": {
+          "server_url": "Live bron, sneller dan pollen. Leeg = alleen AlarmeringDroid. Valt de server weg, dan neemt AlarmeringDroid het automatisch over.",
+          "scan_interval": "Alleen voor de terugval via AlarmeringDroid (een gratis dienst): houd het op 10 seconden of meer."
+        }
+      }
+    },
+    "error": {
+      "server_ongeldig": "Het adres moet met https:// of http:// beginnen.",
+      "server_onbereikbaar": "De V-P2000-server antwoordt niet. Controleer het adres, of maak het veld leeg om alleen AlarmeringDroid te gebruiken."
+    },
+    "abort": {
+      "single_instance_allowed": "V-P2000 is al ingesteld.",
+      "already_configured": "V-P2000 is al ingesteld.",
+      "ongeldige_yaml": "De v_p2000-configuratie in YAML is ongeldig."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "V-P2000",
+        "description": "Bron van de meldingen. Blokken en acties pas je aan in het paneel **P2000**.",
+        "data": {
+          "server_url": "V-P2000-server",
+          "scan_interval": "Interval AlarmeringDroid"
+        },
+        "data_description": {
+          "server_url": "Live bron, sneller dan pollen. Leeg = alleen AlarmeringDroid. Valt de server weg, dan neemt AlarmeringDroid het automatisch over.",
+          "scan_interval": "Alleen voor de terugval via AlarmeringDroid (een gratis dienst): houd het op 10 seconden of meer."
+        }
+      }
+    },
+    "error": {
+      "server_ongeldig": "Het adres moet met https:// of http:// beginnen.",
+      "server_onbereikbaar": "De V-P2000-server antwoordt niet. Controleer het adres, of maak het veld leeg om alleen AlarmeringDroid te gebruiken."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "verbinding": {
+        "name": "Verbinding"
+      }
+    }
+  },
+  "services": {
+    "test_alarm": {
+      "name": "Testalarm",
+      "description": "Vuurt een test-event v_p2000_alarm af, om je eigen automations te testen.",
+      "fields": {
+        "melding": {
+          "name": "Melding",
+          "description": "Tekst van de testmelding."
+        },
+        "groep": {
+          "name": "Blok",
+          "description": "Blok (bijv. eigen_post). Leeg = het eerste blok."
+        }
+      }
+    },
+    "licht_aan_laten": {
+      "name": "Licht aan laten",
+      "description": "Zet het automatisch uitdoen van de lampen na een alarm stop (bijvoorbeeld omdat je thuis bent).",
+      "fields": {
+        "groep": {
+          "name": "Blok",
+          "description": "Alleen voor dit blok (leeg = alle blokken)."
+        }
+      }
+    }
+  }
+}

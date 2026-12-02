@@ -1,0 +1,7 @@
+{
+  "name": "V-P2000",
+  "render_readme": true,
+  "homeassistant": "2025.6.0",
+  "zip_release": true,
+  "filename": "v_p2000.zip"
+}

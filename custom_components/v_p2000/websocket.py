@@ -1,0 +1,216 @@
+"""Websocket-commando's voor het P2000-paneel en de dashboardkaarten.
+
+Gegevens (meldingen, capcodes, adressen, helikopters) komen van de V-P2000-server; Home Assistant haalt ze op
+(de browser hoeft de server niet zelf te kunnen bereiken). Blokken opslaan en testen mag alleen een beheerder.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import re
+import uuid
+from typing import Any
+from urllib.parse import urlencode
+
+import aiohttp
+import voluptuous as vol
+
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+
+from .const import CONF_BLOKKEN, CONF_SERVER, DEFAULT_SERVER, DOMAIN, SIGNAL_MELDING, USER_AGENT
+from .logic import slugify, SOORTEN
+
+_CAPCODE = vol.All(vol.Coerce(str), vol.Match(r"^\d{3,9}$"))
+_ENTITEITEN = vol.All(vol.Coerce(list), [vol.Match(r"^[a-z_]+\.[a-z0-9_]+$")], vol.Length(max=50))
+_ACTIES = vol.All(vol.Coerce(list), [vol.Match(r"^(rest_command|script|scene|automation|shell_command|button|input_button)\.[a-z0-9_]+$")], vol.Length(max=20))
+_PCT = vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=0, max=100)))
+
+BLOK_SCHEMA = vol.Schema({
+    vol.Optional("id"): vol.All(str, vol.Length(max=60)),
+    vol.Required("naam"): vol.All(str, vol.Length(min=1, max=60)),
+    vol.Optional("actief", default=True): bool,
+    vol.Optional("capcodes", default=[]): vol.All([_CAPCODE], vol.Length(max=200)),
+    vol.Optional("lat"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=50.5, max=53.8))),
+    vol.Optional("lon"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=3.2, max=7.3))),
+    vol.Optional("vorm", default="cirkel"): vol.In(["cirkel", "rechthoek"]),
+    vol.Optional("straal_m"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=100, max=100000))),
+    vol.Optional("breedte_m"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=100, max=200000))),
+    vol.Optional("hoogte_m"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=100, max=200000))),
+    vol.Optional("adres", default=""): vol.All(str, vol.Length(max=200)),
+    vol.Optional("disciplines", default=[]): [vol.In(SOORTEN)],
+    vol.Optional("alleen_prio1", default=False): bool,
+    vol.Optional("acties", default={}): vol.Schema({
+        vol.Optional("lampen"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("entities", default=[]): _ENTITEITEN,
+            vol.Optional("kleur", default="geen"): vol.In(["geen", "rood", "wit", "oranje", "blauw"]), vol.Optional("helderheid"): _PCT,
+            vol.Optional("knipperen", default=False): bool, vol.Optional("uit_na_min", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+            vol.Optional("alleen_donker", default=False): bool,
+            vol.Optional("per", default={}): vol.Schema({vol.Match(r"^[a-z_]+\.[a-z0-9_]+$"): vol.Schema({
+                vol.Optional("kleur", default="geen"): vol.In(["geen", "rood", "wit", "oranje", "blauw"]), vol.Optional("helderheid"): _PCT,
+                vol.Optional("knipperen", default=False): bool})}),
+            vol.Optional("knipper_sec", default=30): vol.All(vol.Coerce(int), vol.Range(min=5, max=600)),
+            vol.Optional("na_knipperen", default="aan"): vol.In(["aan", "uit"]),
+            vol.Optional("aan_acties", default=[]): _ACTIES, vol.Optional("uit_acties", default=[]): _ACTIES,
+            vol.Optional("timer", default=""): vol.Any("", vol.Match(r"^timer\.[a-z0-9_]+$"))}),
+        vol.Optional("lichtkrant"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("soort", default="notify"): vol.In(["notify", "tekst", "mqtt"]),
+            vol.Optional("doel", default=""): vol.Any("", vol.Match(r"^[a-z_]+\.[a-z0-9_]+$")), vol.Optional("topic", default=""): vol.All(str, vol.Length(max=200), vol.Match(r"^[^#+]*$")),
+            vol.Optional("payload", default=""): vol.All(str, vol.Length(max=500)), vol.Optional("tekst", default="titel"): vol.In(["titel", "ruw"])}),
+        vol.Optional("omroep"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("speakers", default=[]): _ENTITEITEN,
+            vol.Optional("tts", default=""): vol.Any("", vol.Match(r"^tts\.[a-z0-9_]+$")), vol.Optional("volume"): _PCT,
+            vol.Optional("tekst", default="leesbaar"): vol.In(["leesbaar", "ruw", "sjabloon"]), vol.Optional("sjabloon", default=""): vol.All(str, vol.Length(max=20000)),
+            vol.Optional("pauze_sec", default=20): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
+            vol.Optional("herhalen", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=3))}),
+        vol.Optional("telefoon"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("diensten", default=[]): _ENTITEITEN,
+            vol.Optional("kritiek", default=False): bool}),
+        vol.Optional("script"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("entities", default=[]): _ACTIES}),
+        vol.Optional("voorwaarde"): vol.Schema({vol.Optional("alleen_thuis", default=False): bool, vol.Optional("personen", default=[]): _ENTITEITEN}),
+    }, extra=vol.REMOVE_EXTRA),
+}, extra=vol.REMOVE_EXTRA)
+
+
+def _entry(hass: HomeAssistant):
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    return entries[0] if entries else None
+
+
+def _server(hass: HomeAssistant) -> str:
+    e = _entry(hass)
+    return ((e.options.get(CONF_SERVER) if e else None) or DEFAULT_SERVER).rstrip("/")
+
+
+async def _haal(hass: HomeAssistant, pad: str, params: dict[str, Any] | None = None) -> Any:
+    url = _server(hass) + pad + ("?" + urlencode({k: v for k, v in (params or {}).items() if v not in (None, "")}) if params else "")
+    try:
+        async with async_get_clientsession(hass).get(url, timeout=aiohttp.ClientTimeout(total=20), headers={"User-Agent": USER_AGENT},
+                                                     allow_redirects=False) as resp:
+            if resp.status != 200:
+                raise websocket_api.HomeAssistantError(f"server: HTTP {resp.status}")
+            return await resp.json(content_type=None)
+    except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        raise websocket_api.HomeAssistantError(f"server niet bereikbaar: {err}") from err
+
+
+def schoon_blokken(ruw: list[dict]) -> list[dict]:
+    """Valideren, slugs (uniek, voor sensor-namen) en id's toekennen."""
+    uit, slugs = [], set()
+    for b in ruw[:30]:
+        b = BLOK_SCHEMA(b)
+        slug = slugify(b["naam"]) or "blok"
+        basis, n = slug, 2
+        while slug in slugs:
+            slug, n = f"{basis}_{n}", n + 1
+        slugs.add(slug)
+        b["slug"] = slug
+        b["id"] = b.get("id") or uuid.uuid4().hex[:12]
+        b["capcodes"] = list(dict.fromkeys(c.lstrip("0").rjust(7, "0") for c in b["capcodes"]))
+        gebied = b.get("lat") is not None and b.get("lon") is not None
+        if not gebied:
+            b["lat"] = b["lon"] = None
+        if not b["capcodes"] and not gebied:
+            raise vol.Invalid(f"blok '{b['naam']}': kies capcodes of een gebied")
+        uit.append(b)
+    return uit
+
+
+@callback
+def registreer(hass: HomeAssistant) -> None:
+    for cmd in (ws_config, ws_opslaan, ws_meldingen, ws_helis, ws_boom, ws_capcodes, ws_zoek, ws_abonneer, ws_test, ws_licht_aan_laten):
+        websocket_api.async_register_command(hass, cmd)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/config"})
+@websocket_api.async_response
+async def ws_config(hass: HomeAssistant, conn: websocket_api.ActiveConnection, msg: dict) -> None:
+    e = _entry(hass)
+    if e is None:
+        conn.send_error(msg["id"], "niet_ingesteld", "V-P2000 is niet ingesteld")
+        return
+    p = e.runtime_data
+    conn.send_result(msg["id"], {
+        "blokken": e.options.get(CONF_BLOKKEN, []), "server": e.options.get(CONF_SERVER, DEFAULT_SERVER),
+        "admin": conn.user.is_admin, "bron": "server" if p.stream_connected else ("alarmeringdroid" if p.connected else None),
+        "notify": sorted(f"notify.{n}" for n in hass.services.async_services().get("notify", {}) if n not in ("notify", "send_message", "persistent_notification")),
+        "mqtt": "mqtt" in hass.config.components,
+        "rest_commands": sorted(f"rest_command.{n}" for n in hass.services.async_services().get("rest_command", {}) if n != "reload"),
+    })
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/blokken_opslaan", vol.Required("blokken"): list})
+@websocket_api.async_response
+async def ws_opslaan(hass: HomeAssistant, conn: websocket_api.ActiveConnection, msg: dict) -> None:
+    e = _entry(hass)
+    try:
+        blokken = schoon_blokken(msg["blokken"])
+    except vol.Invalid as err:
+        conn.send_error(msg["id"], "ongeldig", str(err))
+        return
+    hass.config_entries.async_update_entry(e, options={**e.options, CONF_BLOKKEN: blokken})
+    conn.send_result(msg["id"], {"blokken": blokken})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/meldingen", vol.Optional("uren", default=2): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=168)),
+                                  vol.Optional("limit", default=300): vol.All(vol.Coerce(int), vol.Range(min=1, max=5000)), vol.Optional("metcoord", default=False): bool})
+@websocket_api.async_response
+async def ws_meldingen(hass, conn, msg) -> None:
+    conn.send_result(msg["id"], await _haal(hass, "/api/meldingen", {"uren": msg["uren"], "limit": msg["limit"], "metcoord": "true" if msg["metcoord"] else None}))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/helis"})
+@websocket_api.async_response
+async def ws_helis(hass, conn, msg) -> None:
+    conn.send_result(msg["id"], await _haal(hass, "/api/helis"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/capcodes_boom"})
+@websocket_api.async_response
+async def ws_boom(hass, conn, msg) -> None:
+    conn.send_result(msg["id"], await _haal(hass, "/api/capcodes/boom"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/capcodes", vol.Optional("regio"): vol.All(str, vol.Length(max=80)),
+                                  vol.Optional("discipline"): vol.All(str, vol.Length(max=60)), vol.Optional("plaats"): vol.All(str, vol.Length(max=80)),
+                                  vol.Optional("q"): vol.All(str, vol.Length(min=2, max=60))})
+@websocket_api.async_response
+async def ws_capcodes(hass, conn, msg) -> None:
+    conn.send_result(msg["id"], await _haal(hass, "/api/capcodes", {k: msg.get(k) for k in ("regio", "discipline", "plaats", "q")} | ({"limit": 100} if msg.get("q") else {})))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/zoek", vol.Required("q"): vol.All(str, vol.Length(min=2, max=120))})
+@websocket_api.async_response
+async def ws_zoek(hass, conn, msg) -> None:
+    conn.send_result(msg["id"], await _haal(hass, "/api/zoek", {"q": msg["q"]}))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/abonneer"})
+@callback
+def ws_abonneer(hass, conn, msg) -> None:
+    """Live meldingen (zoals de server ze stuurt) naar het paneel/de kaarten."""
+    @callback
+    def stuur(m: dict) -> None:
+        conn.send_message(websocket_api.event_message(msg["id"], m))
+    conn.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_MELDING, stuur)
+    conn.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/test", vol.Required("blok"): dict})
+@websocket_api.async_response
+async def ws_test(hass, conn, msg) -> None:
+    """Testknop: de acties van een (nog niet opgeslagen) blok uitvoeren met een testmelding."""
+    try:
+        blok = schoon_blokken([msg["blok"] | ({"capcodes": ["1234567"]} if not msg["blok"].get("capcodes") and msg["blok"].get("lat") is None else {})])[0]
+    except vol.Invalid as err:
+        conn.send_error(msg["id"], "ongeldig", str(err))
+        return
+    ev = {"id": "test", "groep": blok["slug"], "groep_naam": blok["naam"], "groepen": [blok["slug"]], "melding": "P 2 TEST V-P2000 testmelding",
+          "tekstmelding": "Dit is een testmelding van V-P2000", "plaats": "Testdorp", "prio1": "0", "bron": "test"}
+    conn.send_result(msg["id"], {"log": await _entry(hass).runtime_data.acties.voer_uit(blok, ev, test=True)})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/licht_aan_laten", vol.Optional("blok"): str})
+@websocket_api.async_response
+async def ws_licht_aan_laten(hass, conn, msg) -> None:
+    conn.send_result(msg["id"], {"geannuleerd": _entry(hass).runtime_data.acties.licht_aan_laten(msg.get("blok"))})

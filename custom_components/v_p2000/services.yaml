@@ -1,0 +1,20 @@
+test_alarm:
+  fields:
+    melding:
+      required: true
+      example: "P 1 BZB-01 Test melding Dorpsstraat 201234"
+      selector:
+        text:
+    groep:
+      required: false
+      example: kazerne_dorp
+      selector:
+        text:
+
+licht_aan_laten:
+  fields:
+    groep:
+      required: false
+      example: eigen_post
+      selector:
+        text:
