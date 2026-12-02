@@ -133,7 +133,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: V2000ConfigEntry) -> boo
         hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_BLOKKEN: _blokken(entry)})
     blokken = _blokken(entry)
     poller = V2000Poller(hass, entry.entry_id, blokken, int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)))
-    poller.acties = Acties(hass, blokken)
+    poller.acties = Acties(hass, blokken, entry.options.get(CONF_SERVER, DEFAULT_SERVER) or "")
     poller.op_alarm = lambda blok, ev: hass.async_create_task(poller.acties.voer_uit(blok, ev), f"{DOMAIN} acties")
     entry.runtime_data = poller
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

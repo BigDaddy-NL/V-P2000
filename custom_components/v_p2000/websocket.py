@@ -17,6 +17,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
@@ -61,7 +62,9 @@ BLOK_SCHEMA = vol.Schema({
             vol.Optional("tts", default=""): vol.Any("", vol.Match(r"^tts\.[a-z0-9_]+$")), vol.Optional("volume"): _PCT,
             vol.Optional("tekst", default="spraak"): vol.In(["spraak", "leesbaar", "ruw", "sjabloon"]), vol.Optional("sjabloon", default=""): vol.All(str, vol.Length(max=20000)),
             vol.Optional("pauze_sec", default=20): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
-            vol.Optional("herhalen", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=3))}),
+            vol.Optional("herhalen", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=3)),
+            vol.Optional("voertuignamen", default=[]): vol.All([vol.Schema({vol.Required("nummer"): vol.Match(r"^\d{2}-\d{4}$"),
+                vol.Required("naam"): vol.All(str, vol.Length(min=1, max=60))})], vol.Length(max=100))}),
         vol.Optional("telefoon"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("diensten", default=[]): _ENTITEITEN,
             vol.Optional("kritiek", default=False): bool}),
         vol.Optional("script"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("entities", default=[]): _ACTIES}),
@@ -89,10 +92,10 @@ async def _haal(hass: HomeAssistant, pad: str, params: dict[str, Any] | None = N
         async with async_get_clientsession(hass).get(url, timeout=aiohttp.ClientTimeout(total=20), headers={"User-Agent": USER_AGENT},
                                                      allow_redirects=False) as resp:
             if resp.status != 200:
-                raise websocket_api.HomeAssistantError(f"server: HTTP {resp.status}")
+                raise HomeAssistantError(f"server: HTTP {resp.status}")
             return await resp.json(content_type=None)
     except (aiohttp.ClientError, asyncio.TimeoutError) as err:
-        raise websocket_api.HomeAssistantError(f"server niet bereikbaar: {err}") from err
+        raise HomeAssistantError(f"server niet bereikbaar: {err}") from err
 
 
 def schoon_blokken(ruw: list[dict]) -> list[dict]:
@@ -237,7 +240,7 @@ async def ws_tv(hass, conn, msg) -> None:
         lat, lon = float(m.get("latitude")), float(m.get("longitude"))
         uit["naar"] = {"lat": lat, "lon": lon}
         uit["route"] = await _haal(hass, "/api/route", {"van": f"{thuis['lat']:.6f},{thuis['lon']:.6f}", "naar": f"{lat:.6f},{lon:.6f}"})
-    except (TypeError, ValueError, websocket_api.HomeAssistantError):
+    except (TypeError, ValueError, HomeAssistantError):
         pass
     conn.send_result(msg["id"], uit)
 

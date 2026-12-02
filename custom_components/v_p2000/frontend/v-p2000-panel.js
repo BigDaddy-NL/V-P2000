@@ -37,7 +37,7 @@ const T = {
     weg: 'Verwijderen', annuleren: 'Annuleren', opslaan: 'Opslaan', opgeslagen: 'Opgeslagen', mislukt: 'Mislukt', wegVraag: 'Blok verwijderen?',
     perLamp: 'Per lamp: knipperen (signalering) of gewoon aan (werklicht), met eigen kleur en helderheid.', knipper: 'Knipperen', vastAan: 'Aan', knipperSec: 'Knipperen gedurende', naKnipperen: 'Na het knipperen', blijftAan: 'blijft aan', gaatUit: 'gaat uit', seconden: 'seconden', lichtkrant: '🔤 Lichtkrant', lichtkrantUitleg: 'Toont de titel van de melding op een lichtkrant of display. Kies hoe je lichtkrant in Home Assistant staat: als melddienst (bv. Awtrix, notify.xxx), als tekst-entiteit (text./input_text.) of via MQTT. Bij MQTT zet je {tekst} in het bericht waar de tekst moet komen.', lkSoort: 'Soort', lkNotify: 'Melddienst (notify)', lkTekst: 'Tekst-entiteit', lkMqtt: 'MQTT', lkDoel: 'Lichtkrant', lkTopic: 'MQTT-topic', lkPayload: 'Bericht (leeg = alleen de tekst)', lkWat: 'Wat tonen', titel: 'Titel (leesbaar)',
     aanActies: 'Bij alarm ook uitvoeren (bv. Loxone, script)', uitActies: 'Bij uitgaan uitvoeren', timerHelper: 'Timer-helper (optioneel)', timerUitleg: 'Kies je eigen timer (bv. timer.p2000_licht_uit) als je die op je dashboard gebruikt of met een script annuleert. Leeg = V-P2000 houdt de tijd zelf bij.', geenTimer: 'geen (V-P2000 zelf)', sjabloon: 'Eigen sjabloon', sjabloonUitleg: 'Jinja-sjabloon zoals in een automation. Beschikbaar: melding_origineel (ruwe tekst), titel, melding (alle gegevens).', pauze: 'Pauze tussen omroepen', 
-    spraakTekst: 'Zoals een meldkamer (V-P2000)', ookSchakelaars: 'ook schakelaars en hulpentiteiten tonen', 
+    spraakTekst: 'Zoals een meldkamer (V-P2000)', vnamen: 'Eigen voertuignamen', vnamenUitleg: 'Eén per regel: nummer = naam, bv. 20-7134 = Tankautospuit Dongen. Het nummer altijd als xx-xxxx; in de melding wordt het ook zonder streepje herkend. De naam wordt vooraan voorgelezen.', vnamenFout: 'Deze regels kloppen niet (gebruik xx-xxxx = naam): ', ookSchakelaars: 'ook schakelaars en hulpentiteiten tonen', 
     tv: '📺 Melding op de TV', tvUitleg: 'Toont de melding, een kaart en de rijroute vanaf je huis op de TV (via Cast: Chromecast, Google TV, veel LG/Sony-tv\'s, Fire TV met Cast). Met Terug op de afstandsbediening kijk je verder. Optioneel zet V-P2000 de TV aan en na afloop weer terug of uit.', tvSchermen: 'Cast-apparaten', tvStroom: 'TV aan/uit via (optioneel)', geenStroom: 'niet aan/uit zetten', tvMinuten: 'Weghalen na', tvNa: 'Daarna', tvNaStop: 'terug naar wat hij deed', tvNaUit: 'TV uit', tvKlaar: 'TV-scherm klaarzetten in HA', tvKlaarUitleg: 'Eenmalig: maakt een verborgen dashboard aan dat V-P2000 op de TV toont.', tvKlaarOk: 'TV-scherm staat klaar', minNooit: 'nooit (blijft staan)', 
     kiesGebied: 'Vul een adres in of tik op de kaart', leegFout: 'Kies capcodes of een gebied (of allebei)', punt: 'gekozen punt', rond: 'rond',
   },
@@ -70,7 +70,7 @@ const T = {
     weg: 'Delete', annuleren: 'Cancel', opslaan: 'Save', opgeslagen: 'Saved', mislukt: 'Failed', wegVraag: 'Delete block?',
     perLamp: 'Per light: flash (signalling) or simply on (work light), each with its own colour and brightness.', knipper: 'Flash', vastAan: 'On', knipperSec: 'Flash for', naKnipperen: 'After flashing', blijftAan: 'stays on', gaatUit: 'turns off', seconden: 'seconds', lichtkrant: '🔤 Message board', lichtkrantUitleg: 'Shows the alert title on an LED message board or display. Choose how it exists in Home Assistant: as a notify service (e.g. Awtrix, notify.xxx), as a text entity (text./input_text.) or via MQTT. For MQTT put {tekst} in the message where the text should go.', lkSoort: 'Type', lkNotify: 'Notify service', lkTekst: 'Text entity', lkMqtt: 'MQTT', lkDoel: 'Message board', lkTopic: 'MQTT topic', lkPayload: 'Message (empty = text only)', lkWat: 'What to show', titel: 'Title (readable)',
     aanActies: 'Also run on alarm (e.g. Loxone, script)', uitActies: 'Run when switching off', timerHelper: 'Timer helper (optional)', timerUitleg: 'Choose your own timer (e.g. timer.p2000_licht_uit) if you show it on a dashboard or cancel it with a script. Empty = V-P2000 keeps time itself.', geenTimer: 'none (V-P2000 itself)', sjabloon: 'Own template', sjabloonUitleg: 'Jinja template as in an automation. Available: melding_origineel (raw text), titel, melding (all data).', pauze: 'Pause between announcements', 
-    spraakTekst: 'Like a dispatch centre (V-P2000)', ookSchakelaars: 'also show switches and helpers', 
+    spraakTekst: 'Like a dispatch centre (V-P2000)', vnamen: 'Own vehicle names', vnamenUitleg: 'One per line: number = name, e.g. 20-7134 = Fire engine Dongen. Always write the number as xx-xxxx; in the alert it is also recognised without the dash. The name is read out first.', vnamenFout: 'These lines are not valid (use xx-xxxx = name): ', ookSchakelaars: 'also show switches and helpers', 
     tv: '📺 Alert on the TV', tvUitleg: 'Shows the alert, a map and the driving route from your home on the TV (via Cast: Chromecast, Google TV, many LG/Sony TVs, Fire TV with Cast). Press Back on the remote to continue watching. Optionally V-P2000 turns the TV on and back or off afterwards.', tvSchermen: 'Cast devices', tvStroom: 'TV on/off via (optional)', geenStroom: 'do not switch on/off', tvMinuten: 'Remove after', tvNa: 'Then', tvNaStop: 'back to what it was doing', tvNaUit: 'TV off', tvKlaar: 'Set up TV screen in HA', tvKlaarUitleg: 'One-off: creates a hidden dashboard that V-P2000 shows on the TV.', tvKlaarOk: 'TV screen is ready', minNooit: 'never (stays)', 
     kiesGebied: 'Enter an address or tap the map', leegFout: 'Choose codes or an area (or both)', punt: 'chosen point', rond: 'around',
   },
@@ -103,12 +103,22 @@ const T = {
     weg: 'Löschen', annuleren: 'Abbrechen', opslaan: 'Speichern', opgeslagen: 'Gespeichert', mislukt: 'Fehlgeschlagen', wegVraag: 'Block löschen?',
     perLamp: 'Pro Lampe: blinken (Signalisierung) oder einfach an (Arbeitslicht), jeweils mit eigener Farbe und Helligkeit.', knipper: 'Blinken', vastAan: 'An', knipperSec: 'Blinken für', naKnipperen: 'Nach dem Blinken', blijftAan: 'bleibt an', gaatUit: 'geht aus', seconden: 'Sekunden', lichtkrant: '🔤 Laufschrift', lichtkrantUitleg: 'Zeigt den Titel der Meldung auf einer Laufschrift oder einem Display. Wähle, wie sie in Home Assistant eingebunden ist: als Benachrichtigungsdienst (z. B. Awtrix, notify.xxx), als Text-Entität (text./input_text.) oder per MQTT. Bei MQTT setzt du {tekst} in die Nachricht, wo der Text stehen soll.', lkSoort: 'Art', lkNotify: 'Benachrichtigungsdienst', lkTekst: 'Text-Entität', lkMqtt: 'MQTT', lkDoel: 'Laufschrift', lkTopic: 'MQTT-Topic', lkPayload: 'Nachricht (leer = nur Text)', lkWat: 'Was anzeigen', titel: 'Titel (lesbar)',
     aanActies: 'Bei Alarm auch ausführen (z. B. Loxone, Skript)', uitActies: 'Beim Ausschalten ausführen', timerHelper: 'Timer-Helfer (optional)', timerUitleg: 'Wähle deinen eigenen Timer (z. B. timer.p2000_licht_uit), wenn du ihn im Dashboard zeigst oder per Skript abbrichst. Leer = V-P2000 zählt selbst.', geenTimer: 'keiner (V-P2000 selbst)', sjabloon: 'Eigene Vorlage', sjabloonUitleg: 'Jinja-Vorlage wie in einer Automation. Verfügbar: melding_origineel (Rohtext), titel, melding (alle Daten).', pauze: 'Pause zwischen Durchsagen', 
-    spraakTekst: 'Wie eine Leitstelle (V-P2000)', ookSchakelaars: 'auch Schalter und Helfer anzeigen', 
+    spraakTekst: 'Wie eine Leitstelle (V-P2000)', vnamen: 'Eigene Fahrzeugnamen', vnamenUitleg: 'Eine pro Zeile: Nummer = Name, z. B. 20-7134 = Löschfahrzeug Dongen. Nummer immer als xx-xxxx; in der Meldung wird sie auch ohne Bindestrich erkannt. Der Name wird zuerst vorgelesen.', vnamenFout: 'Diese Zeilen stimmen nicht (xx-xxxx = Name verwenden): ', ookSchakelaars: 'auch Schalter und Helfer anzeigen', 
     tv: '📺 Meldung auf dem TV', tvUitleg: 'Zeigt die Meldung, eine Karte und die Route von zu Hause auf dem TV (per Cast: Chromecast, Google TV, viele LG/Sony-TVs, Fire TV mit Cast). Mit Zurück auf der Fernbedienung schaust du weiter. Optional schaltet V-P2000 den TV ein und danach zurück oder aus.', tvSchermen: 'Cast-Geräte', tvStroom: 'TV an/aus über (optional)', geenStroom: 'nicht ein-/ausschalten', tvMinuten: 'Entfernen nach', tvNa: 'Danach', tvNaStop: 'zurück zum vorherigen', tvNaUit: 'TV aus', tvKlaar: 'TV-Bildschirm in HA einrichten', tvKlaarUitleg: 'Einmalig: legt ein verstecktes Dashboard an, das V-P2000 auf dem TV zeigt.', tvKlaarOk: 'TV-Bildschirm ist bereit', minNooit: 'nie (bleibt)', 
     kiesGebied: 'Adresse eingeben oder auf die Karte tippen', leegFout: 'Codes oder ein Gebiet wählen (oder beides)', punt: 'gewählter Punkt', rond: 'um',
   }
 };
 
+// "20-7134 = Naam" per regel → [{nummer, naam}]; foute regels komen in leesNamen.fout
+const leesNamen = tekst => {
+  const uit = [], fout = [];
+  for (const r of String(tekst || '').split('\n').map(x => x.trim()).filter(Boolean)) {
+    const m = r.match(/^(\d{2})-?(\d{4})\s*[=:]\s*(.{1,60})$/);
+    if (m) uit.push({ nummer: `${m[1]}-${m[2]}`, naam: m[3].trim() }); else fout.push(r);
+  }
+  leesNamen.fout = fout;
+  return uit.slice(0, 100);
+};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const R = 6371000, RAD = Math.PI / 180;
 const dLat = m => (m / R) / RAD, dLon = (m, lat) => (m / R) / RAD / Math.cos(lat * RAD);
@@ -427,7 +437,7 @@ class VP2000Panel extends HTMLElement {
     for (const e of L.entities) L.per[e] ||= { kleur: L.kleur || 'geen', helderheid: L.helderheid ?? 100, knipperen: !!L.knipperen };
     const LK = a.lichtkrant ||= { aan: false, soort: 'notify', doel: '', topic: '', payload: '', tekst: 'titel' };
     const O = a.omroep ||= { aan: false, speakers: [], tts: '', volume: 50, tekst: 'spraak', herhalen: 1 };
-    O.sjabloon ||= ''; O.pauze_sec ??= 20;
+    O.sjabloon ||= ''; O.pauze_sec ??= 20; O.voertuignamen ||= [];
     const P = a.telefoon ||= { aan: false, diensten: [], kritiek: true };
     const S = a.script ||= { aan: false, entities: [] };
     const TV = a.tv ||= { aan: false, schermen: [], stroom: '', minuten: 30, na: 'stop' };
@@ -479,6 +489,8 @@ class VP2000Panel extends HTMLElement {
           <label>${t('herhalen')} <select id="oHer">${[1, 2, 3].map(n => `<option ${O.herhalen === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
         <label class="veld"><span>${t('volume')}: <b id="tOv"></b></span><input type="range" id="oVol" min="0" max="100" value="${O.volume ?? 50}" ${O.volume == null ? 'disabled' : ''}></label>
         <label class="schakel"><input type="checkbox" id="oVolLaten" ${O.volume == null ? 'checked' : ''}> ${t('volumeLaten')}</label>
+        <div id="oNamenR" ${O.tekst === 'spraak' ? '' : 'hidden'}><label class="veld"><span>${t('vnamen')} <button type="button" class="i" data-i="u-vn">i</button></span><textarea id="oNamen" rows="3" spellcheck="false" placeholder="20-7134 = Tankautospuit" style="font-size:13px;background:#0b1118;color:#e6edf3;border:1px solid #2a3848;border-radius:8px;padding:6px">${esc(O.voertuignamen.map(v => `${v.nummer} = ${v.naam}`).join('\n'))}</textarea></label>
+          <p class="uitleg" id="u-vn">${t('vnamenUitleg')}</p></div>
         <div id="oSjabloonR" ${O.tekst === 'sjabloon' ? '' : 'hidden'}><label class="veld"><span>${t('sjabloon')} <button type="button" class="i" data-i="u-sj">i</button></span><textarea id="oSjabloon" rows="6" spellcheck="false" style="font-family:monospace;font-size:12px;background:#0b1118;color:#e6edf3;border:1px solid #2a3848;border-radius:8px;padding:6px">${esc(O.sjabloon)}</textarea></label>
           <p class="uitleg" id="u-sj">${t('sjabloonUitleg')}</p></div>
         <label class="veld"><span>${t('pauze')}: <b id="tOp"></b></span><input type="range" id="oPauze" min="0" max="60" step="5" value="${O.pauze_sec}"></label>`)}
@@ -646,7 +658,7 @@ class VP2000Panel extends HTMLElement {
       } catch (e) { st.textContent = this.t('mislukt') + ': ' + (e.message || ''); }
     };
     $('#lKs').oninput = lab; $('#lUit').oninput = lab; $('#oVol').oninput = lab; $('#oPauze').oninput = lab;
-    $('#oTekst').onchange = e => { $('#oSjabloonR').hidden = e.target.value !== 'sjabloon'; };
+    $('#oTekst').onchange = e => { $('#oSjabloonR').hidden = e.target.value !== 'sjabloon'; $('#oNamenR').hidden = e.target.value !== 'spraak'; };
     $('#oVolLaten').onchange = e => { $('#oVol').disabled = e.target.checked; lab(); };
     lab();
     // formulier -> blok
@@ -662,7 +674,7 @@ class VP2000Panel extends HTMLElement {
           knipper_sec: +$('#lKs').value, na_knipperen: $('#lNa').value, uit_na_min: +$('#lUit').value, alleen_donker: $('#lDonker').checked,
           aan_acties: this.kiezerWaarde('kLa'), uit_acties: this.kiezerWaarde('kLu'), timer: $('#lTimer').value }; })(),
         lichtkrant: { aan: aan('lichtkrant'), soort: $('#lkSoort').value, doel: $('#lkSoort').value === 'mqtt' ? '' : $('#lkDoel').value, topic: $('#lkTopic').value.trim(), payload: $('#lkPayload').value.trim(), tekst: $('#lkWat').value },
-        omroep: { aan: aan('omroep'), speakers: this.kiezerWaarde('kO'), tts: $('#oTts').value || '', volume: $('#oVolLaten').checked ? null : +$('#oVol').value, tekst: $('#oTekst').value, sjabloon: $('#oSjabloon').value, pauze_sec: +$('#oPauze').value, herhalen: +$('#oHer').value },
+        omroep: { aan: aan('omroep'), speakers: this.kiezerWaarde('kO'), tts: $('#oTts').value || '', volume: $('#oVolLaten').checked ? null : +$('#oVol').value, tekst: $('#oTekst').value, sjabloon: $('#oSjabloon').value, voertuignamen: leesNamen($('#oNamen').value), pauze_sec: +$('#oPauze').value, herhalen: +$('#oHer').value },
         telefoon: { aan: aan('telefoon'), diensten: this.kiezerWaarde('kP'), kritiek: $('#pKrit').checked },
         script: { aan: aan('script'), entities: this.kiezerWaarde('kS') },
         tv: { aan: aan('tv'), schermen: this.kiezerWaarde('kTv'), stroom: $('#tvStroom').value, minuten: +$('#tvMin').value, na: $('#tvNa').value },
@@ -679,6 +691,7 @@ class VP2000Panel extends HTMLElement {
     $('#bf').onsubmit = async e => {
       e.preventDefault();
       lees();
+      if (leesNamen.fout.length) return this.toast(this.t('vnamenFout') + leesNamen.fout.join(', '));
       if ($('#gAan').checked && b.lat == null) return this.toast(this.t('kiesGebied'));
       if (!b.capcodes.length && b.lat == null) return this.toast(this.t('leegFout'));
       const oud = structuredClone(this.blokken);

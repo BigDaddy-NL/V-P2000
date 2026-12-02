@@ -20,12 +20,15 @@ import time
 from typing import Any
 from urllib.parse import quote
 
+import aiohttp
+
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.template import Template
 
-from .const import SIGNAL_TV, TV_DASHBOARD
+from .const import DEFAULT_SERVER, SIGNAL_TV, TV_DASHBOARD, USER_AGENT
 
 _LOGGER = logging.getLogger(__name__)
 time_now = time.time
@@ -36,8 +39,9 @@ KLEUREN = {"rood": {"rgb_color": [255, 0, 0]}, "wit": {"color_temp_kelvin": 4000
 class Acties:
     """Voert de acties uit en houdt per blok de 'licht uit'-timer bij."""
 
-    def __init__(self, hass: HomeAssistant, blokken: list[dict] | None = None) -> None:
+    def __init__(self, hass: HomeAssistant, blokken: list[dict] | None = None, server: str | None = None) -> None:
         self.hass = hass
+        self.server = (server if server is not None else DEFAULT_SERVER).rstrip("/")
         self.blokken = blokken or []
         self.timers: dict[str, Any] = {}  # blok-slug -> cancel
         self.omroep_slot = asyncio.Lock()  # omroepen na elkaar, met pauze (zoals een automation in mode: queued)
@@ -164,6 +168,8 @@ class Acties:
         if minuten > 0 and lamp.get("timer"):
             # eigen timer-helper: de afloop handelt _timer_klaar af (timer.cancel = licht aan laten)
             u, m = divmod(minuten, 60)
+            # eerst stoppen: timer.start op een lopende timer telt de tijd erbij op i.p.v. opnieuw te beginnen
+            await self.hass.services.async_call("timer", "cancel", {"entity_id": lamp["timer"]}, blocking=True)
             await self._call("timer", "start", {"entity_id": lamp["timer"], "duration": f"{u:02d}:{m:02d}:00"}, log, f"{lamp['timer']} ({minuten} min)")
         elif minuten > 0:
             slug = blok["slug"]
@@ -208,7 +214,25 @@ class Acties:
             veilig = tekst.replace("\\", "\\\\").replace('"', '\\"')  # voor JSON-sjablonen
             await self._call("mqtt", "publish", {"topic": lk["topic"], "payload": sjabloon.replace("{tekst}", veilig)}, log, "lichtkrant (MQTT)")
 
-    def _omroeptekst(self, om: dict, ev: dict) -> str:
+    async def _spraak(self, om: dict, ev: dict) -> str | None:
+        """Voorleestekst van de V-P2000-dienst; met eigen voertuignamen of als de melding er nog geen heeft (test)."""
+        namen = om.get("voertuignamen") or []
+        if ev.get("spraak") and not namen:
+            return ev["spraak"]
+        if self.server and ev.get("melding"):
+            try:
+                async with async_get_clientsession(self.hass).post(
+                    f"{self.server}/api/spraak", json={"tekst": str(ev["melding"])[:1000], "namen": namen[:100]},
+                    timeout=aiohttp.ClientTimeout(total=5), headers={"User-Agent": USER_AGENT}, allow_redirects=False,
+                ) as resp:
+                    if resp.status == 200:
+                        return str((await resp.json(content_type=None)).get("spraak") or "") or ev.get("spraak")
+                    _LOGGER.warning("V-P2000: voorleestekst ophalen: HTTP %s", resp.status)
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+                _LOGGER.warning("V-P2000: voorleestekst ophalen mislukt: %s", err)
+        return ev.get("spraak")
+
+    async def _omroeptekst(self, om: dict, ev: dict) -> str:
         if om.get("tekst") == "sjabloon" and om.get("sjabloon"):
             try:
                 return str(Template(om["sjabloon"], self.hass).async_render(
@@ -217,13 +241,13 @@ class Acties:
                 _LOGGER.warning("V-P2000: omroep-sjabloon fout: %s", err)
         if om.get("tekst") == "ruw":
             return ev.get("melding") or ""
-        if om.get("tekst", "spraak") == "spraak" and ev.get("spraak"):
-            return ev["spraak"]  # voorleestekst van de V-P2000-dienst
+        if om.get("tekst", "spraak") == "spraak" and (spraak := await self._spraak(om, ev)):
+            return spraak  # voorleestekst van de V-P2000-dienst
         tekst = ev.get("titel") or ev.get("tekstmelding") or ev.get("melding") or ""
         return " ".join(w for w in str(tekst).split() if not (w.isdigit() and len(w) >= 6))  # ritnummers niet voorlezen
 
     async def _omroep(self, om: dict, ev: dict, log: list[str]) -> None:
-        tekst = self._omroeptekst(om, ev)
+        tekst = await self._omroeptekst(om, ev)
         url = f"media-source://tts/{om['tts']}?message={quote(tekst)}&language=nl"
         # speakers die "aankondigen" kennen (Sonos, Google, ...) krijgen een aankondiging (muziek gaat daarna verder);
         # andere (bv. sommige Denon-versterkers) gewoon afspelen
@@ -269,13 +293,16 @@ class Acties:
     # ---- TV: melding met kaart en route via Cast op de TV, na X minuten weer weg ----
     async def _tv(self, tv: dict, ev: dict, log: list[str]) -> None:
         minuten = max(0, min(240, int(tv.get("minuten") or 30)))
+        if ev.get("bron") == "test" and ev.get("latitude") is None:
+            ev = {**ev, "latitude": self.hass.config.latitude + 0.01, "longitude": self.hass.config.longitude + 0.015}
         self.tv = {"melding": ev, "schermen": tv["schermen"], "stroom": tv.get("stroom") or "", "na": tv.get("na") or "stop",
                    "tot": (time_now() + minuten * 60) if minuten else None, "vorige": {}}
         if tv.get("stroom"):
             st = self.hass.states.get(tv["stroom"])
             if st is not None:
                 self.tv["vorige"] = {"aan": st.state not in ("off", "standby", "unavailable"), "bron": st.attributes.get("source")}
-            await self._call("media_player", "turn_on", {"entity_id": tv["stroom"]}, log, "TV aan")
+            if st is not None and int(st.attributes.get("supported_features", 0)) & 128:  # kan aanzetten
+                await self._call("media_player", "turn_on", {"entity_id": tv["stroom"]}, log, "TV aan")
         for scherm in tv["schermen"]:
             await self._call("cast", "show_lovelace_view", {"entity_id": scherm, "dashboard_path": TV_DASHBOARD, "view_path": "tv"}, log, f"TV-scherm {scherm}")
         async_dispatcher_send(self.hass, SIGNAL_TV)
