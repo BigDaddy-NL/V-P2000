@@ -21,7 +21,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
-from .const import CONF_BLOKKEN, CONF_SERVER, DEFAULT_SERVER, DOMAIN, SIGNAL_MELDING, SIGNAL_TV, TV_DASHBOARD, USER_AGENT
+from .const import CONF_BLOKKEN, CONF_SERVER, CONF_SYNC_VERSIE, CONF_VOERTUIGNAMEN, DEFAULT_SERVER, DOMAIN, SIGNAL_MELDING, SIGNAL_TV, TV_DASHBOARD, USER_AGENT
 from .logic import slugify, SOORTEN
 
 _CAPCODE = vol.All(vol.Coerce(str), vol.Match(r"^\d{3,9}$"))
@@ -122,7 +122,7 @@ def schoon_blokken(ruw: list[dict]) -> list[dict]:
 
 @callback
 def registreer(hass: HomeAssistant) -> None:
-    for cmd in (ws_config, ws_opslaan, ws_meldingen, ws_helis, ws_boom, ws_capcodes, ws_zoek, ws_abonneer, ws_test, ws_licht_aan_laten,
+    for cmd in (ws_config, ws_opslaan, ws_koppel, ws_ontkoppel, ws_meldingen, ws_helis, ws_boom, ws_capcodes, ws_zoek, ws_abonneer, ws_test, ws_licht_aan_laten,
                 ws_tv, ws_tv_abonneer, ws_tv_aan_laten, ws_tv_stoppen):
         websocket_api.async_register_command(hass, cmd)
 
@@ -141,12 +141,15 @@ async def ws_config(hass: HomeAssistant, conn: websocket_api.ActiveConnection, m
         "notify": sorted(f"notify.{n}" for n in hass.services.async_services().get("notify", {}) if n not in ("notify", "send_message", "persistent_notification")),
         "mqtt": "mqtt" in hass.config.components,
         "tv_dashboard": TV_DASHBOARD,
+        "voertuignamen": e.options.get(CONF_VOERTUIGNAMEN, []), "koppeling": p.sync.status(),
         "rest_commands": sorted(f"rest_command.{n}" for n in hass.services.async_services().get("rest_command", {}) if n != "reload"),
     })
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "v_p2000/blokken_opslaan", vol.Required("blokken"): list})
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/blokken_opslaan", vol.Required("blokken"): list,
+                                  vol.Optional("voertuignamen"): vol.All([vol.Schema({vol.Required("nummer"): vol.Match(r"^\d{2}-\d{4}$"),
+                                      vol.Required("naam"): vol.All(str, vol.Strip, vol.Length(min=1, max=60))})], vol.Length(max=100))})
 @websocket_api.async_response
 async def ws_opslaan(hass: HomeAssistant, conn: websocket_api.ActiveConnection, msg: dict) -> None:
     e = _entry(hass)
@@ -155,8 +158,19 @@ async def ws_opslaan(hass: HomeAssistant, conn: websocket_api.ActiveConnection, 
     except vol.Invalid as err:
         conn.send_error(msg["id"], "ongeldig", str(err))
         return
-    hass.config_entries.async_update_entry(e, options={**e.options, CONF_BLOKKEN: blokken})
-    conn.send_result(msg["id"], {"blokken": blokken})
+    namen = e.options.get(CONF_VOERTUIGNAMEN, [])
+    if "voertuignamen" in msg:
+        namen = msg["voertuignamen"]
+    extra, waarschuwing = {}, None
+    sync = e.runtime_data.sync
+    if sync.gekoppeld:
+        try:  # eerst naar de app, dan krijgen nieuwe blokken meteen hun vaste id
+            blokken, extra[CONF_SYNC_VERSIE] = await sync.stuur(blokken, namen)
+            blokken = schoon_blokken(blokken)
+        except HomeAssistantError as err:
+            waarschuwing = f"opgeslagen in HA, maar niet naar de app gestuurd: {err}"
+    hass.config_entries.async_update_entry(e, options={**e.options, CONF_BLOKKEN: blokken, CONF_VOERTUIGNAMEN: namen, **extra})
+    conn.send_result(msg["id"], {"blokken": blokken, "voertuignamen": namen, "waarschuwing": waarschuwing})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "v_p2000/meldingen", vol.Optional("uren", default=2): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=168)),
@@ -266,3 +280,26 @@ async def ws_tv_aan_laten(hass, conn, msg) -> None:
 async def ws_tv_stoppen(hass, conn, msg) -> None:
     await _entry(hass).runtime_data.acties.tv_stoppen()
     conn.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/koppel", vol.Required("code"): vol.All(str, vol.Length(min=4, max=20)),
+                                  vol.Required("houden"): vol.In(["app", "ha"])})
+@websocket_api.async_response
+async def ws_koppel(hass, conn, msg) -> None:
+    e = _entry(hass)
+    try:
+        await e.runtime_data.sync.koppel(msg["code"], msg["houden"])
+    except HomeAssistantError as err:
+        conn.send_error(msg["id"], "koppelen_mislukt", str(err))
+        return
+    conn.send_result(msg["id"], e.runtime_data.sync.status())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/ontkoppel"})
+@websocket_api.async_response
+async def ws_ontkoppel(hass, conn, msg) -> None:
+    e = _entry(hass)
+    await e.runtime_data.sync.ontkoppel()
+    conn.send_result(msg["id"], e.runtime_data.sync.status())

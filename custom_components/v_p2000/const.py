@@ -2,7 +2,7 @@
 
 DOMAIN = "v_p2000"
 NAME = "V-P2000"
-VERSION = "2.6.1"
+VERSION = "2.7.0"
 
 EVENT_ALARM = f"{DOMAIN}_alarm"
 
@@ -50,3 +50,7 @@ def signal_alarm(entry_id: str) -> str:
 
 def signal_status(entry_id: str) -> str:
     return f"{DOMAIN}_{entry_id}_status"
+
+# synchroniseren met de app
+CONF_VOERTUIGNAMEN = "voertuignamen"
+CONF_SYNC_VERSIE = "sync_versie"

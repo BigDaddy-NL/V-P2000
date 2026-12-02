@@ -33,6 +33,7 @@ from .const import (
     CONF_GROEPEN_TEKST,
     CONF_SCAN_INTERVAL,
     CONF_SERVER,
+    CONF_VOERTUIGNAMEN,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SERVER,
     DOMAIN,
@@ -46,6 +47,7 @@ from .const import (
 from .logic import groep_naar_blok
 from .poller import V2000Poller
 from .stream import V2000Stream
+from .sync import Sync
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
@@ -133,14 +135,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: V2000ConfigEntry) -> boo
         hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_BLOKKEN: _blokken(entry)})
     blokken = _blokken(entry)
     poller = V2000Poller(hass, entry.entry_id, blokken, int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)))
-    poller.acties = Acties(hass, blokken, entry.options.get(CONF_SERVER, DEFAULT_SERVER) or "")
+    server = entry.options.get(CONF_SERVER, DEFAULT_SERVER) or ""
+    poller.acties = Acties(hass, blokken, server, entry.options.get(CONF_VOERTUIGNAMEN, []))
+    # koppeling met de app (blokken en voertuignamen beide kanten op)
+    poller.sync = Sync(hass, entry, server)
+    await poller.sync.start()
+    entry.async_on_unload(poller.sync.stop)
     poller.op_alarm = lambda blok, ev: hass.async_create_task(poller.acties.voer_uit(blok, ev), f"{DOMAIN} acties")
     entry.runtime_data = poller
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await poller.async_start()
     entry.async_on_unload(poller.async_stop)
     entry.async_on_unload(poller.acties.stop)
-    server = entry.options.get(CONF_SERVER, DEFAULT_SERVER)
     if server:
         stream = V2000Stream(hass, poller, server)
         stream.start()

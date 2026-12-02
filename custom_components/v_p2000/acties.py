@@ -39,9 +39,10 @@ KLEUREN = {"rood": {"rgb_color": [255, 0, 0]}, "wit": {"color_temp_kelvin": 4000
 class Acties:
     """Voert de acties uit en houdt per blok de 'licht uit'-timer bij."""
 
-    def __init__(self, hass: HomeAssistant, blokken: list[dict] | None = None, server: str | None = None) -> None:
+    def __init__(self, hass: HomeAssistant, blokken: list[dict] | None = None, server: str | None = None, namen: list[dict] | None = None) -> None:
         self.hass = hass
         self.server = (server if server is not None else DEFAULT_SERVER).rstrip("/")
+        self.namen = namen or []  # eigen voertuignamen (gedeeld met de app)
         self.blokken = blokken or []
         self.timers: dict[str, Any] = {}  # blok-slug -> cancel
         self.omroep_slot = asyncio.Lock()  # omroepen na elkaar, met pauze (zoals een automation in mode: queued)
@@ -216,7 +217,7 @@ class Acties:
 
     async def _spraak(self, om: dict, ev: dict) -> str | None:
         """Voorleestekst van de V-P2000-dienst; met eigen voertuignamen of als de melding er nog geen heeft (test)."""
-        namen = om.get("voertuignamen") or []
+        namen = self.namen or om.get("voertuignamen") or []
         if ev.get("spraak") and not namen:
             return ev["spraak"]
         if self.server and ev.get("melding"):
