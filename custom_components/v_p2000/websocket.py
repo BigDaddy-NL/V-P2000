@@ -59,7 +59,7 @@ BLOK_SCHEMA = vol.Schema({
             vol.Optional("payload", default=""): vol.All(str, vol.Length(max=500)), vol.Optional("tekst", default="titel"): vol.In(["titel", "ruw"])}),
         vol.Optional("omroep"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("speakers", default=[]): _ENTITEITEN,
             vol.Optional("tts", default=""): vol.Any("", vol.Match(r"^tts\.[a-z0-9_]+$")), vol.Optional("volume"): _PCT,
-            vol.Optional("tekst", default="leesbaar"): vol.In(["leesbaar", "ruw", "sjabloon"]), vol.Optional("sjabloon", default=""): vol.All(str, vol.Length(max=20000)),
+            vol.Optional("tekst", default="spraak"): vol.In(["spraak", "leesbaar", "ruw", "sjabloon"]), vol.Optional("sjabloon", default=""): vol.All(str, vol.Length(max=20000)),
             vol.Optional("pauze_sec", default=20): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
             vol.Optional("herhalen", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=3))}),
         vol.Optional("telefoon"): vol.Schema({vol.Optional("aan", default=False): bool, vol.Optional("diensten", default=[]): _ENTITEITEN,

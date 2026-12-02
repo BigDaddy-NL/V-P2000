@@ -37,6 +37,7 @@ const T = {
     weg: 'Verwijderen', annuleren: 'Annuleren', opslaan: 'Opslaan', opgeslagen: 'Opgeslagen', mislukt: 'Mislukt', wegVraag: 'Blok verwijderen?',
     perLamp: 'Per lamp: knipperen (signalering) of gewoon aan (werklicht), met eigen kleur en helderheid.', knipper: 'Knipperen', vastAan: 'Aan', knipperSec: 'Knipperen gedurende', naKnipperen: 'Na het knipperen', blijftAan: 'blijft aan', gaatUit: 'gaat uit', seconden: 'seconden', lichtkrant: '🔤 Lichtkrant', lichtkrantUitleg: 'Toont de titel van de melding op een lichtkrant of display. Kies hoe je lichtkrant in Home Assistant staat: als melddienst (bv. Awtrix, notify.xxx), als tekst-entiteit (text./input_text.) of via MQTT. Bij MQTT zet je {tekst} in het bericht waar de tekst moet komen.', lkSoort: 'Soort', lkNotify: 'Melddienst (notify)', lkTekst: 'Tekst-entiteit', lkMqtt: 'MQTT', lkDoel: 'Lichtkrant', lkTopic: 'MQTT-topic', lkPayload: 'Bericht (leeg = alleen de tekst)', lkWat: 'Wat tonen', titel: 'Titel (leesbaar)',
     aanActies: 'Bij alarm ook uitvoeren (bv. Loxone, script)', uitActies: 'Bij uitgaan uitvoeren', timerHelper: 'Timer-helper (optioneel)', timerUitleg: 'Kies je eigen timer (bv. timer.p2000_licht_uit) als je die op je dashboard gebruikt of met een script annuleert. Leeg = V-P2000 houdt de tijd zelf bij.', geenTimer: 'geen (V-P2000 zelf)', sjabloon: 'Eigen sjabloon', sjabloonUitleg: 'Jinja-sjabloon zoals in een automation. Beschikbaar: melding_origineel (ruwe tekst), titel, melding (alle gegevens).', pauze: 'Pauze tussen omroepen', 
+    spraakTekst: 'Zoals een meldkamer (V-P2000)', ookSchakelaars: 'ook schakelaars en hulpentiteiten tonen', 
     kiesGebied: 'Vul een adres in of tik op de kaart', leegFout: 'Kies capcodes of een gebied (of allebei)', punt: 'gekozen punt', rond: 'rond',
   },
   en: {
@@ -68,6 +69,7 @@ const T = {
     weg: 'Delete', annuleren: 'Cancel', opslaan: 'Save', opgeslagen: 'Saved', mislukt: 'Failed', wegVraag: 'Delete block?',
     perLamp: 'Per light: flash (signalling) or simply on (work light), each with its own colour and brightness.', knipper: 'Flash', vastAan: 'On', knipperSec: 'Flash for', naKnipperen: 'After flashing', blijftAan: 'stays on', gaatUit: 'turns off', seconden: 'seconds', lichtkrant: '🔤 Message board', lichtkrantUitleg: 'Shows the alert title on an LED message board or display. Choose how it exists in Home Assistant: as a notify service (e.g. Awtrix, notify.xxx), as a text entity (text./input_text.) or via MQTT. For MQTT put {tekst} in the message where the text should go.', lkSoort: 'Type', lkNotify: 'Notify service', lkTekst: 'Text entity', lkMqtt: 'MQTT', lkDoel: 'Message board', lkTopic: 'MQTT topic', lkPayload: 'Message (empty = text only)', lkWat: 'What to show', titel: 'Title (readable)',
     aanActies: 'Also run on alarm (e.g. Loxone, script)', uitActies: 'Run when switching off', timerHelper: 'Timer helper (optional)', timerUitleg: 'Choose your own timer (e.g. timer.p2000_licht_uit) if you show it on a dashboard or cancel it with a script. Empty = V-P2000 keeps time itself.', geenTimer: 'none (V-P2000 itself)', sjabloon: 'Own template', sjabloonUitleg: 'Jinja template as in an automation. Available: melding_origineel (raw text), titel, melding (all data).', pauze: 'Pause between announcements', 
+    spraakTekst: 'Like a dispatch centre (V-P2000)', ookSchakelaars: 'also show switches and helpers', 
     kiesGebied: 'Enter an address or tap the map', leegFout: 'Choose codes or an area (or both)', punt: 'chosen point', rond: 'around',
   },
   de: {
@@ -99,6 +101,7 @@ const T = {
     weg: 'Löschen', annuleren: 'Abbrechen', opslaan: 'Speichern', opgeslagen: 'Gespeichert', mislukt: 'Fehlgeschlagen', wegVraag: 'Block löschen?',
     perLamp: 'Pro Lampe: blinken (Signalisierung) oder einfach an (Arbeitslicht), jeweils mit eigener Farbe und Helligkeit.', knipper: 'Blinken', vastAan: 'An', knipperSec: 'Blinken für', naKnipperen: 'Nach dem Blinken', blijftAan: 'bleibt an', gaatUit: 'geht aus', seconden: 'Sekunden', lichtkrant: '🔤 Laufschrift', lichtkrantUitleg: 'Zeigt den Titel der Meldung auf einer Laufschrift oder einem Display. Wähle, wie sie in Home Assistant eingebunden ist: als Benachrichtigungsdienst (z. B. Awtrix, notify.xxx), als Text-Entität (text./input_text.) oder per MQTT. Bei MQTT setzt du {tekst} in die Nachricht, wo der Text stehen soll.', lkSoort: 'Art', lkNotify: 'Benachrichtigungsdienst', lkTekst: 'Text-Entität', lkMqtt: 'MQTT', lkDoel: 'Laufschrift', lkTopic: 'MQTT-Topic', lkPayload: 'Nachricht (leer = nur Text)', lkWat: 'Was anzeigen', titel: 'Titel (lesbar)',
     aanActies: 'Bei Alarm auch ausführen (z. B. Loxone, Skript)', uitActies: 'Beim Ausschalten ausführen', timerHelper: 'Timer-Helfer (optional)', timerUitleg: 'Wähle deinen eigenen Timer (z. B. timer.p2000_licht_uit), wenn du ihn im Dashboard zeigst oder per Skript abbrichst. Leer = V-P2000 zählt selbst.', geenTimer: 'keiner (V-P2000 selbst)', sjabloon: 'Eigene Vorlage', sjabloonUitleg: 'Jinja-Vorlage wie in einer Automation. Verfügbar: melding_origineel (Rohtext), titel, melding (alle Daten).', pauze: 'Pause zwischen Durchsagen', 
+    spraakTekst: 'Wie eine Leitstelle (V-P2000)', ookSchakelaars: 'auch Schalter und Helfer anzeigen', 
     kiesGebied: 'Adresse eingeben oder auf die Karte tippen', leegFout: 'Codes oder ein Gebiet wählen (oder beides)', punt: 'gewählter Punkt', rond: 'um',
   }
 };
@@ -394,11 +397,19 @@ class VP2000Panel extends HTMLElement {
 
   // entiteitenkiezer: zoekveld + vinklijst van entiteiten uit de gekozen domeinen
   kiezer(id, domeinen, gekozen, extra = []) {
-    const st = this._hass.states;
-    const lijst = Object.keys(st).filter(e => domeinen.includes(e.split('.')[0])).map(e => ({ id: e, naam: st[e].attributes.friendly_name || e }))
+    const st = this._hass.states, reg = this._hass.entities || {}, ruimtes = this._hass.areas || {}, toestellen = this._hass.devices || {};
+    const bruikbaar = e => {
+      const r = reg[e];
+      if (gekozen.includes(e)) return true; // wat al gekozen is altijd tonen
+      if (r && (r.hidden || r.entity_category)) return false; // verborgen, instellingen of diagnose
+      if (e.startsWith('media_player.') && !(Number(st[e].attributes.supported_features) & 512)) return false; // kan niets afspelen
+      return true;
+    };
+    const ruimte = e => { const r = reg[e]; const a = r?.area_id || toestellen[r?.device_id]?.area_id; return a ? ruimtes[a]?.name || '' : ''; };
+    const lijst = Object.keys(st).filter(e => domeinen.includes(e.split('.')[0]) && bruikbaar(e)).map(e => ({ id: e, naam: st[e].attributes.friendly_name || e, ruimte: ruimte(e) }))
       .concat(extra.map(e => ({ id: e, naam: e }))).sort((a, b) => a.naam.localeCompare(b.naam));
     return `<div class="kiezer" id="${id}"><input type="search" placeholder="${esc(this.t('zoekEnt'))}"><span class="zacht klein teller"></span>
-      <div class="caplijst">${lijst.map(e => `<label data-z="${esc((e.naam + ' ' + e.id).toLowerCase())}"><input type="checkbox" value="${esc(e.id)}" ${gekozen.includes(e.id) ? 'checked' : ''}><span>${esc(e.naam)}<br><span class="zacht klein">${esc(e.id)}</span></span></label>`).join('')}</div></div>`;
+      <div class="caplijst">${lijst.map(e => `<label data-z="${esc((e.naam + ' ' + e.id).toLowerCase())}"><input type="checkbox" value="${esc(e.id)}" ${gekozen.includes(e.id) ? 'checked' : ''}><span>${esc(e.naam)}<br><span class="zacht klein">${esc([e.ruimte, e.id].filter(Boolean).join(' · '))}</span></span></label>`).join('')}</div></div>`;
   }
   kiezerWaarde(id) { return [...this.querySelectorAll(`#${id} input[type=checkbox]:checked`)].map(x => x.value); }
 
@@ -412,7 +423,7 @@ class VP2000Panel extends HTMLElement {
     // oude instelling (één kleur voor alle lampen) omzetten naar per lamp
     for (const e of L.entities) L.per[e] ||= { kleur: L.kleur || 'geen', helderheid: L.helderheid ?? 100, knipperen: !!L.knipperen };
     const LK = a.lichtkrant ||= { aan: false, soort: 'notify', doel: '', topic: '', payload: '', tekst: 'titel' };
-    const O = a.omroep ||= { aan: false, speakers: [], tts: '', volume: 50, tekst: 'leesbaar', herhalen: 1 };
+    const O = a.omroep ||= { aan: false, speakers: [], tts: '', volume: 50, tekst: 'spraak', herhalen: 1 };
     O.sjabloon ||= ''; O.pauze_sec ??= 20;
     const P = a.telefoon ||= { aan: false, diensten: [], kritiek: true };
     const S = a.script ||= { aan: false, entities: [] };
@@ -446,7 +457,8 @@ class VP2000Panel extends HTMLElement {
         </div></fieldset>
       <label class="schakel"><input type="checkbox" name="prio1" ${b.alleen_prio1 ? 'checked' : ''}> ${t('prio1')}</label>
       <h3 style="margin:10px 0 0">${t('doen')} <button type="button" class="i" data-i="u-doen">i</button></h3><p class="uitleg" id="u-doen">${t('doenUitleg')}</p>
-      ${sectie('lampen', L.aan, 'lampen', 'lampenUitleg', `${this.kiezer('kL', ['light', 'switch', 'input_boolean'], L.entities)}
+      ${sectie('lampen', L.aan, 'lampen', 'lampenUitleg', `<label class="schakel klein"><input type="checkbox" id="lAlles" ${L.entities.some(e => !e.startsWith('light.')) ? 'checked' : ''}> ${t('ookSchakelaars')}</label>
+        <div id="kLvak">${this.kiezer('kL', L.entities.some(e => !e.startsWith('light.')) ? ['light', 'switch', 'input_boolean'] : ['light'], L.entities)}</div>
         <p class="zacht klein">${t('perLamp')}</p><div id="lPer" class="perlamp"></div>
         <div class="rij wrap" id="lKnipRij"><label class="veld" style="flex:1"><span>${t('knipperSec')}: <b id="tKs"></b></span><input type="range" id="lKs" min="5" max="300" step="5" value="${L.knipper_sec}"></label>
           <label>${t('naKnipperen')} <select id="lNa"><option value="aan" ${L.na_knipperen !== 'uit' ? 'selected' : ''}>${t('blijftAan')}</option><option value="uit" ${L.na_knipperen === 'uit' ? 'selected' : ''}>${t('gaatUit')}</option></select></label></div>
@@ -459,7 +471,7 @@ class VP2000Panel extends HTMLElement {
         <label class="schakel"><input type="checkbox" id="lDonker" ${L.alleen_donker ? 'checked' : ''}> ${t('donker')}</label>`)}
       ${sectie('omroep', O.aan, 'omroep', 'omroepUitleg', `${this.kiezer('kO', ['media_player'], O.speakers)}
         <div class="rij wrap"><label>${t('stem')} <select id="oTts">${tts.map(e => `<option value="${esc(e)}" ${O.tts === e ? 'selected' : ''}>${esc(this._hass.states[e].attributes.friendly_name || e)}</option>`).join('')}</select></label>
-          <label>${t('tekst')} <select id="oTekst"><option value="leesbaar" ${O.tekst !== 'ruw' ? 'selected' : ''}>${t('leesbaar')}</option><option value="ruw" ${O.tekst === 'ruw' ? 'selected' : ''}>${t('ruw')}</option><option value="sjabloon" ${O.tekst === 'sjabloon' ? 'selected' : ''}>${t('sjabloon')}</option></select></label>
+          <label>${t('tekst')} <select id="oTekst"><option value="spraak" ${O.tekst === 'spraak' ? 'selected' : ''}>${t('spraakTekst')}</option><option value="leesbaar" ${O.tekst === 'leesbaar' ? 'selected' : ''}>${t('leesbaar')}</option><option value="ruw" ${O.tekst === 'ruw' ? 'selected' : ''}>${t('ruw')}</option><option value="sjabloon" ${O.tekst === 'sjabloon' ? 'selected' : ''}>${t('sjabloon')}</option></select></label>
           <label>${t('herhalen')} <select id="oHer">${[1, 2, 3].map(n => `<option ${O.herhalen === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
         <label class="veld"><span>${t('volume')}: <b id="tOv"></b></span><input type="range" id="oVol" min="0" max="100" value="${O.volume ?? 50}" ${O.volume == null ? 'disabled' : ''}></label>
         <label class="schakel"><input type="checkbox" id="oVolLaten" ${O.volume == null ? 'checked' : ''}> ${t('volumeLaten')}</label>
@@ -584,7 +596,15 @@ class VP2000Panel extends HTMLElement {
       p[v] = v === 'knipperen' ? e.target.value === '1' : v === 'helderheid' ? +e.target.value : e.target.value;
       if (v === 'knipperen') $('#lKnipRij').hidden = !this.kiezerWaarde('kL').some(x => L.per[x]?.knipperen);
     };
-    $('#kL').addEventListener('change', tekenPer);
+    const kLaan = () => $('#kL').addEventListener('change', tekenPer);
+    kLaan();
+    $('#lAlles').onchange = e => {
+      const nu = this.kiezerWaarde('kL');
+      $('#kLvak').innerHTML = this.kiezer('kL', e.target.checked ? ['light', 'switch', 'input_boolean'] : ['light'], nu);
+      const k = $('#kL'); const tel = () => { k.querySelector('.teller').textContent = `${k.querySelectorAll('input[type=checkbox]:checked').length} ${this.t('gekozen')}`; };
+      k.querySelector('input[type=search]').oninput = ev => { const q = ev.target.value.toLowerCase(); k.querySelectorAll('label[data-z]').forEach(l => { l.hidden = q && !l.dataset.z.includes(q); }); };
+      k.onchange = tel; tel(); kLaan(); tekenPer();
+    };
     tekenPer();
     // lichtkrant: doel-lijst hangt af van de soort
     const lkTeken = () => {

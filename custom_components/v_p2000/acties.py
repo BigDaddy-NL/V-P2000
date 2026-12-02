@@ -205,21 +205,39 @@ class Acties:
                 _LOGGER.warning("V-P2000: omroep-sjabloon fout: %s", err)
         if om.get("tekst") == "ruw":
             return ev.get("melding") or ""
+        if om.get("tekst", "spraak") == "spraak" and ev.get("spraak"):
+            return ev["spraak"]  # voorleestekst van de V-P2000-dienst
         tekst = ev.get("titel") or ev.get("tekstmelding") or ev.get("melding") or ""
         return " ".join(w for w in str(tekst).split() if not (w.isdigit() and len(w) >= 6))  # ritnummers niet voorlezen
 
     async def _omroep(self, om: dict, ev: dict, log: list[str]) -> None:
         tekst = self._omroeptekst(om, ev)
         url = f"media-source://tts/{om['tts']}?message={quote(tekst)}&language=nl"
-        data: dict[str, Any] = {"entity_id": om["speakers"], "media_content_id": url, "media_content_type": "music", "announce": True}
-        if om.get("volume") is not None:
-            data["extra"] = {"volume": int(om["volume"])}  # Sonos e.d.: 0-100
+        # speakers die "aankondigen" kennen (Sonos, Google, ...) krijgen een aankondiging (muziek gaat daarna verder);
+        # andere (bv. sommige Denon-versterkers) gewoon afspelen
+        aankondig, gewoon = [], []
+        for sp in om["speakers"]:
+            st = self.hass.states.get(sp)
+            (aankondig if st is not None and int(st.attributes.get("supported_features", 0)) & 1048576 else gewoon).append(sp)
+        opdrachten = []
+        for groep, ann in ((aankondig, True), (gewoon, False)):
+            if not groep:
+                continue
+            d: dict[str, Any] = {"entity_id": groep, "media_content_id": url, "media_content_type": "music"}
+            if ann:
+                d["announce"] = True
+                if om.get("volume") is not None:
+                    d["extra"] = {"volume": int(om["volume"])}  # Sonos e.d.: 0-100
+            elif om.get("volume") is not None:
+                await self._call("media_player", "volume_set", {"entity_id": groep, "volume_level": int(om["volume"]) / 100}, log, "volume")
+            opdrachten.append(d)
         pauze = 0 if ev.get("bron") == "test" else max(0, min(120, int(om.get("pauze_sec", 20))))
         async with self.omroep_slot:  # meerdere meldingen kort na elkaar: netjes na elkaar omroepen
             for i in range(max(1, min(3, int(om.get("herhalen") or 1)))):
                 if i:
                     await asyncio.sleep(12)
-                await self._call("media_player", "play_media", data, log, "omroep" + (f" ({i + 1}x)" if i else ""))
+                for d in opdrachten:
+                    await self._call("media_player", "play_media", d, log, "omroep" + (f" ({i + 1}x)" if i else ""))
             if pauze:
                 await asyncio.sleep(pauze)
 
