@@ -81,6 +81,15 @@ def _entry(hass: HomeAssistant):
     return entries[0] if entries else None
 
 
+def _sync(hass: HomeAssistant, conn, msg):
+    """De Sync van de geladen integratie. Na een koppeling herlaadt de integratie even: dan None (paneel probeert opnieuw)."""
+    e = _entry(hass)
+    if e is None or not hasattr(e, "runtime_data"):
+        conn.send_error(msg["id"], "niet_geladen", "V-P2000 wordt opnieuw geladen, probeer het zo nog eens")
+        return None
+    return e.runtime_data.sync
+
+
 def _server(hass: HomeAssistant) -> str:
     e = _entry(hass)
     return ((e.options.get(CONF_SERVER) if e else None) or DEFAULT_SERVER).rstrip("/")
@@ -122,7 +131,7 @@ def schoon_blokken(ruw: list[dict]) -> list[dict]:
 
 @callback
 def registreer(hass: HomeAssistant) -> None:
-    for cmd in (ws_config, ws_opslaan, ws_koppel, ws_ontkoppel, ws_meldingen, ws_helis, ws_boom, ws_capcodes, ws_zoek, ws_abonneer, ws_test, ws_licht_aan_laten,
+    for cmd in (ws_config, ws_opslaan, ws_koppel, ws_koppel_verzoek, ws_koppel_status, ws_koppel_annuleer, ws_sdr, ws_sdr_aanmelden, ws_sdr_weg, ws_ontkoppel, ws_meldingen, ws_helis, ws_boom, ws_capcodes, ws_zoek, ws_abonneer, ws_test, ws_licht_aan_laten,
                 ws_tv, ws_tv_abonneer, ws_tv_aan_laten, ws_tv_stoppen):
         websocket_api.async_register_command(hass, cmd)
 
@@ -141,7 +150,7 @@ async def ws_config(hass: HomeAssistant, conn: websocket_api.ActiveConnection, m
         "notify": sorted(f"notify.{n}" for n in hass.services.async_services().get("notify", {}) if n not in ("notify", "send_message", "persistent_notification")),
         "mqtt": "mqtt" in hass.config.components,
         "tv_dashboard": TV_DASHBOARD,
-        "voertuignamen": e.options.get(CONF_VOERTUIGNAMEN, []), "koppeling": p.sync.status(),
+        "voertuignamen": e.options.get(CONF_VOERTUIGNAMEN, []), "koppeling": p.sync.status(conn.user.is_admin),
         "rest_commands": sorted(f"rest_command.{n}" for n in hass.services.async_services().get("rest_command", {}) if n != "reload"),
     })
 
@@ -284,22 +293,104 @@ async def ws_tv_stoppen(hass, conn, msg) -> None:
 
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "v_p2000/koppel", vol.Required("code"): vol.All(str, vol.Length(min=4, max=20)),
-                                  vol.Required("houden"): vol.In(["app", "ha"])})
+                                  vol.Required("houden"): vol.In(["app", "ha", "beide"])})
 @websocket_api.async_response
 async def ws_koppel(hass, conn, msg) -> None:
-    e = _entry(hass)
+    sync = _sync(hass, conn, msg)
+    if sync is None:
+        return
     try:
-        await e.runtime_data.sync.koppel(msg["code"], msg["houden"])
+        await sync.koppel(msg["code"], msg["houden"])
     except HomeAssistantError as err:
         conn.send_error(msg["id"], "koppelen_mislukt", str(err))
         return
-    conn.send_result(msg["id"], e.runtime_data.sync.status())
+    conn.send_result(msg["id"], sync.status())  # niet via de entry: die herlaadt nu met de nieuwe blokken
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/koppel_verzoek", vol.Required("houden"): vol.In(["app", "ha", "beide"])})
+@websocket_api.async_response
+async def ws_koppel_verzoek(hass, conn, msg) -> None:
+    """Inloggen via p2000.v-service.nl: geeft een code + link; HA wacht zelf op de bevestiging."""
+    sync = _sync(hass, conn, msg)
+    if sync is None:
+        return
+    try:
+        j = await sync.verzoek(msg["houden"])
+    except HomeAssistantError as err:
+        conn.send_error(msg["id"], "koppelen_mislukt", str(err))
+        return
+    conn.send_result(msg["id"], j)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/koppel_status"})
+@websocket_api.async_response
+async def ws_koppel_status(hass, conn, msg) -> None:
+    sync = _sync(hass, conn, msg)
+    if sync is not None:
+        conn.send_result(msg["id"], sync.status())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/koppel_annuleer"})
+@websocket_api.async_response
+async def ws_koppel_annuleer(hass, conn, msg) -> None:
+    sync = _sync(hass, conn, msg)
+    if sync is None:
+        return
+    sync.annuleer()
+    conn.send_result(msg["id"], sync.status())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/sdr"})
+@websocket_api.async_response
+async def ws_sdr(hass, conn, msg) -> None:
+    sync = _sync(hass, conn, msg)
+    if sync is None:
+        return
+    try:
+        conn.send_result(msg["id"], {"ontvangers": await sync.sdr_lijst()})
+    except HomeAssistantError as err:
+        conn.send_error(msg["id"], "sdr_mislukt", str(err))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/sdr_aanmelden", vol.Required("naam"): vol.All(str, vol.Strip, vol.Length(min=2, max=60)),
+                                  vol.Optional("plaats", default=""): vol.All(str, vol.Strip, vol.Length(max=80))})
+@websocket_api.async_response
+async def ws_sdr_aanmelden(hass, conn, msg) -> None:
+    sync = _sync(hass, conn, msg)
+    if sync is None:
+        return
+    try:
+        conn.send_result(msg["id"], await sync.sdr_aanmelden(msg["naam"], msg["plaats"]))
+    except HomeAssistantError as err:
+        conn.send_error(msg["id"], "sdr_mislukt", str(err))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "v_p2000/sdr_weg", vol.Required("sdr"): vol.Match(r"^c-[0-9a-f]{8}$")})
+@websocket_api.async_response
+async def ws_sdr_weg(hass, conn, msg) -> None:
+    sync = _sync(hass, conn, msg)
+    if sync is None:
+        return
+    try:
+        await sync.sdr_weg(msg["sdr"])
+    except HomeAssistantError as err:
+        conn.send_error(msg["id"], "sdr_mislukt", str(err))
+        return
+    conn.send_result(msg["id"], {"ok": True})
 
 
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "v_p2000/ontkoppel"})
 @websocket_api.async_response
 async def ws_ontkoppel(hass, conn, msg) -> None:
-    e = _entry(hass)
-    await e.runtime_data.sync.ontkoppel()
-    conn.send_result(msg["id"], e.runtime_data.sync.status())
+    sync = _sync(hass, conn, msg)
+    if sync is None:
+        return
+    await sync.ontkoppel()
+    conn.send_result(msg["id"], sync.status())

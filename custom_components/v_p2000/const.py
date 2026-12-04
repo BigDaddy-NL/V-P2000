@@ -2,7 +2,7 @@
 
 DOMAIN = "v_p2000"
 NAME = "V-P2000"
-VERSION = "2.7.0"
+VERSION = "2.8.2"
 
 EVENT_ALARM = f"{DOMAIN}_alarm"
 
