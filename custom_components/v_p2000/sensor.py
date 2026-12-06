@@ -13,6 +13,7 @@ from homeassistant.util import dt as dt_util
 
 from . import V2000ConfigEntry
 from .const import DOMAIN, NAME, VERSION, signal_alarm
+from .logic import item_time
 
 
 def device_info(entry_id: str) -> DeviceInfo:
@@ -60,6 +61,7 @@ class V2000GroepSensor(RestoreSensor):
     def _on_alarm(self, ev: dict[str, Any]) -> None:
         if self._slug not in ev.get("groepen", []):
             return
-        self._attr_native_value = dt_util.utcnow()
+        # te laat binnengekomen (alleen geschiedenis): de tijd van de melding zelf, niet van nu
+        self._attr_native_value = (item_time(ev, dt_util.now()) if ev.get("oud") else None) or dt_util.utcnow()
         self._attr_extra_state_attributes = dict(ev)
         self.async_write_ha_state()

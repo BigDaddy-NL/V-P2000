@@ -168,9 +168,9 @@ class V2000Poller:
         self._update_status()
 
     @callback
-    def process_server(self, item: dict[str, Any]) -> None:
-        """One melding (new or updated) from the V-P2000 server stream."""
-        self._process([item], 0.0, "server", live=True)
+    def process_server(self, item: dict[str, Any], oud: bool = False) -> None:
+        """One melding (new or updated) from the V-P2000 server stream. oud = te laat: alleen geschiedenis, geen alarm."""
+        self._process([item], 0.0, "server", live=True, oud=oud)
 
     async def _poll(self) -> None:
         if not self.blokken:
@@ -212,7 +212,7 @@ class V2000Poller:
             self._update_status()
             self._schedule(delay)
 
-    def _process(self, meldingen: list[Any], duur: float, bron: str, live: bool = False) -> None:
+    def _process(self, meldingen: list[Any], duur: float, bron: str, live: bool = False, oud: bool = False) -> None:
         now = dt_util.now()
         changed = False
         nieuw = 0
@@ -230,13 +230,19 @@ class V2000Poller:
                 t = item_time(ev, now)
                 if t is None or now - t > timedelta(minutes=RECENT_MINUTES):
                     continue  # old melding, first seen after a (re)start
-            nieuw += 1
             if nieuwe != ev["groepen"]:  # bijalarmering voor een extra groep
                 ev["groepen"] = nieuwe
                 ev["groep"] = nieuwe[0]
                 ev["groep_naam"] = next(g["naam"] for g in self.groepen if g["slug"] == nieuwe[0])
             ev["bron"] = bron
             ev["request_duur_s"] = duur
+            if oud:
+                # te laat binnengekomen: wel in de geschiedenis van het blok (sensor), geen acties en geen event
+                ev["oud"] = True
+                async_dispatcher_send(self.hass, signal_alarm(self.entry_id), ev)
+                _LOGGER.warning("V-P2000: te laat (alleen geschiedenis) %s id=%s (%s) %s", ev["groep_naam"], ev["id"], ev["tijd"], ev["melding"])
+                continue
+            nieuw += 1
             self.hass.bus.async_fire(EVENT_ALARM, ev)
             async_dispatcher_send(self.hass, signal_alarm(self.entry_id), ev)
             if self.op_alarm is not None:

@@ -104,8 +104,8 @@ class V2000Stream:
         async for raw in resp.content:
             line = raw.decode("utf-8", "replace").rstrip("\r\n")
             if not line:
-                if data and event == "melding":
-                    self._melding("".join(data))
+                if data and event in ("melding", "melding_oud"):
+                    self._melding("".join(data), oud=event == "melding_oud")
                 event, data, size = "message", [], 0
                 continue
             if line.startswith(":"):
@@ -119,7 +119,7 @@ class V2000Stream:
                 data.append(line[5:].strip())
 
     @callback
-    def _melding(self, tekst: str) -> None:
+    def _melding(self, tekst: str, oud: bool = False) -> None:
         try:
             m = json.loads(tekst)
         except ValueError:
@@ -128,6 +128,6 @@ class V2000Stream:
             return
         async_dispatcher_send(self.hass, SIGNAL_MELDING, m)  # paneel en dashboardkaarten
         try:
-            self.poller.process_server(server_item(m, dt_util.get_default_time_zone()))
+            self.poller.process_server(server_item(m, dt_util.get_default_time_zone()), oud=oud)
         except Exception:
             _LOGGER.exception("V-P2000: fout bij verwerken van servermelding")
