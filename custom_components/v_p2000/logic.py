@@ -94,6 +94,7 @@ def server_item(m: dict, tz: Any = None) -> dict:
         "tekstmelding": m.get("leesbaar") or "",
         "titel": m.get("titel") or "",
         "spraak": m.get("spraak") or "",
+        "verminkt": bool(m.get("verminkt")),
         "dienst": m.get("dienst"),
         "regio": m.get("regio"),
         "plaats": m.get("plaats"),

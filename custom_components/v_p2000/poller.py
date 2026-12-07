@@ -219,12 +219,14 @@ class V2000Poller:
         for ev in find_blok_matches(meldingen, self.blokken):
             # alleen groepen die voor deze tekst nog niet zijn afgegaan (ook niet via de andere bron)
             tekst = norm_tekst(ev["melding"])
-            nieuwe = [g for g in ev["groepen"] if f"{tekst}|{g}" not in self.keys]
+            # ook per melding-id: een verminkte melding die later schoon binnenkomt (andere tekst) gaat niet nog eens af
+            nieuwe = [g for g in ev["groepen"] if f"{tekst}|{g}" not in self.keys and f"#{ev['id']}|{g}" not in self.keys]
             if (ev["id"] in self.seen and not live) or not nieuwe:
                 continue
             self.seen[ev["id"]] = None
             for g in nieuwe:
                 self.keys[f"{tekst}|{g}"] = None
+                self.keys[f"#{ev['id']}|{g}"] = None
             changed = True
             if not self.primed and not live:
                 t = item_time(ev, now)
