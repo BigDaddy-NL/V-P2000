@@ -23,7 +23,14 @@ function inBlok(m, blokken) {
   const p1 = /^(A0|A1|P1)$/.test(m.prio);
   return blokken.some(b => b.actief && !(b.alleen_prio1 && !p1) && ((b.capcodes?.length && m.capcodes.some(c => b.capcodes.includes(c.code))) ||
     (b.lat != null && m.lat != null && (!b.disciplines?.length || b.disciplines.includes(soortVan(m))) &&
-      (b.vorm === 'rechthoek' ? afstand(b.lat, b.lon, m.lat, b.lon) <= b.hoogte_m / 2 && afstand(m.lat, b.lon, m.lat, m.lon) <= b.breedte_m / 2 : afstand(b.lat, b.lon, m.lat, m.lon) <= b.straal_m))));
+      (!b.gebied_precies || m.geo !== 'plaats') &&
+      (b.vorm === 'veelhoek' ? inVeelhoek(b.punten, m.lon, m.lat) : b.vorm === 'rechthoek' ? afstand(b.lat, b.lon, m.lat, b.lon) <= b.hoogte_m / 2 && afstand(m.lat, b.lon, m.lat, m.lon) <= b.breedte_m / 2 : afstand(b.lat, b.lon, m.lat, m.lon) <= b.straal_m))));
+}
+function inVeelhoek(pts, x, y) {
+  if (!Array.isArray(pts) || pts.length < 3) return false;
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; }
+  return c;
 }
 const CSS = `:host{display:block}ha-card{overflow:hidden}.kop{display:flex;align-items:center;gap:8px;padding:12px 16px 4px;font-size:16px;font-weight:500}
 .kop img{width:22px;height:22px;border-radius:5px}.l{padding:4px 12px 12px;display:flex;flex-direction:column;gap:6px}

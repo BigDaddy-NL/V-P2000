@@ -30,7 +30,7 @@ from .const import CONF_BLOKKEN, CONF_SYNC_VERSIE, CONF_VOERTUIGNAMEN, DEFAULT_S
 from .logic import SOORTEN
 
 _LOGGER = logging.getLogger(__name__)
-GEDEELD = ("naam", "capcodes", "lat", "lon", "vorm", "straal_m", "breedte_m", "hoogte_m", "adres", "disciplines", "alleen_prio1")
+GEDEELD = ("naam", "capcodes", "lat", "lon", "vorm", "straal_m", "breedte_m", "hoogte_m", "punten", "gebied_precies", "adres", "disciplines", "alleen_prio1")
 INTERVAL = timedelta(seconds=30)
 
 

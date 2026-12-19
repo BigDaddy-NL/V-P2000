@@ -101,6 +101,7 @@ def server_item(m: dict, tz: Any = None) -> dict:
         "straat": m.get("straat"),
         "lat": m.get("lat"),
         "lon": m.get("lon"),
+        "geo": m.get("geo") or "",
         "prio1": "1" if m.get("prio") in ("A0", "A1", "P1") else "0",
         "soort": m.get("soort") or "",
         "datum": t.strftime("%d-%m") if t else "",
@@ -205,7 +206,7 @@ def find_matches(meldingen: Iterable[Any], groepen: list[dict[str, Any]]) -> lis
 
 # ---------------------------------------------------------------------------
 # Blokken (2.1+): zelfde idee als in de app. Een blok past als een van zijn capcodes in de melding zit,
-# of als de melding in zijn gebied ligt (cirkel of rechthoek), met optioneel een filter op dienst en spoed.
+# of als de melding in zijn gebied ligt (cirkel, rechthoek of zelf getekend), met optioneel een filter op dienst en spoed.
 
 import math
 
@@ -253,7 +254,24 @@ def _getal(v: Any) -> float | None:
     return f if f else None
 
 
+def in_veelhoek(punten: Any, lon: float, lat: float) -> bool:
+    """Ligt (lon, lat) in de veelhoek [[lon, lat], …]? (even-oneven-regel)"""
+    if not isinstance(punten, list) or len(punten) < 3:
+        return False
+    binnen = False
+    j = len(punten) - 1
+    for i in range(len(punten)):
+        xi, yi = float(punten[i][0]), float(punten[i][1])
+        xj, yj = float(punten[j][0]), float(punten[j][1])
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            binnen = not binnen
+        j = i
+    return binnen
+
+
 def in_gebied(blok: dict, lat: float, lon: float) -> bool:
+    if blok.get("vorm") == "veelhoek":
+        return in_veelhoek(blok.get("punten"), lon, lat)
     if blok.get("lat") is None or blok.get("lon") is None:
         return False
     if blok.get("vorm") == "rechthoek":
@@ -276,6 +294,9 @@ def blok_past(blok: dict, item: dict) -> bool:
         return False
     diensten = blok.get("disciplines") or []
     if diensten and soort_van(item) not in diensten:
+        return False
+    # "alleen met een precies adres": niet op alleen het midden van de plaats (geo = 'plaats'); straat of adres wel
+    if blok.get("gebied_precies") and item.get("geo") == "plaats":
         return False
     return in_gebied(blok, lat, lon)
 

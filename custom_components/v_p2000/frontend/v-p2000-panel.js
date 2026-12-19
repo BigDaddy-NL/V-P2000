@@ -27,7 +27,7 @@ const T = {
     geenCaps: 'Nog geen capcodes gekozen.', regio: 'Regio…', dienst: 'Dienst…', post: 'Post / plaats…', capzoek: '…of zoek (plaats, omschrijving, nummer)', alles: 'Alles van deze post',
     hand: 'Capcode zelf invullen', toevoegen: 'Toevoegen', niets: 'Niets gevonden.',
     gebied: 'Gebied', gebiedUitleg: 'Alle meldingen in het gebied. Vul eerst een adres in, kies dan cirkel of rechthoek en de grootte. Met de pijltjes schuif je het midden.',
-    gebiedAan: 'Gebied gebruiken', adres: 'Adres of plaats', cirkel: 'Cirkel', rechthoek: 'Rechthoek', straal: 'Straal', breedte: 'Breedte (west-oost)', hoogte: 'Hoogte (noord-zuid)',
+    gebiedAan: 'Gebied gebruiken', adres: 'Adres of plaats', cirkel: 'Cirkel', rechthoek: 'Rechthoek', veelhoek: 'Zelf getekend', veelhoekHA: 'De punten van dit gebied pas je aan in de V-P2000-app of op p2000.v-service.nl (sleep de punten op de kaart).', precies: 'Alleen met een precies adres (niet al op het midden van de plaats)', straal: 'Straal', breedte: 'Breedte (west-oost)', hoogte: 'Hoogte (noord-zuid)',
     diensten: 'Alleen deze diensten (niets = alle):', prio1: 'Alleen spoed (prio 1 / A1)',
     doen: 'Wat moet er gebeuren?', doenUitleg: 'Zet aan wat je wilt. Alles wat uit staat, wordt overgeslagen. Voor eigen automations gaat ook altijd het event v_p2000_alarm af.',
     lampen: '💡 Lampen aan', lampenUitleg: 'Deze lampen of schakelaars gaan aan bij een alarm. Kleur en helderheid werken alleen bij lampen die dat kunnen.',
@@ -62,7 +62,7 @@ const T = {
     geenCaps: 'No codes chosen yet.', regio: 'Region…', dienst: 'Service…', post: 'Station / place…', capzoek: '…or search (place, description, number)', alles: 'Everything of this station',
     hand: 'Enter a pager code', toevoegen: 'Add', niets: 'Nothing found.',
     gebied: 'Area', gebiedUitleg: 'All alerts in the area. Enter an address first, then choose circle or rectangle and its size. Use the arrows to move the centre.',
-    gebiedAan: 'Use area', adres: 'Address or place', cirkel: 'Circle', rechthoek: 'Rectangle', straal: 'Radius', breedte: 'Width (west-east)', hoogte: 'Height (north-south)',
+    gebiedAan: 'Use area', adres: 'Address or place', cirkel: 'Circle', rechthoek: 'Rectangle', veelhoek: 'Drawn', veelhoekHA: 'Change the points of this area in the V-P2000 app or on p2000.v-service.nl (drag the points on the map).', precies: 'Only with an exact address (not yet on the centre of the place)', straal: 'Radius', breedte: 'Width (west-east)', hoogte: 'Height (north-south)',
     diensten: 'Only these services (none = all):', prio1: 'Urgent only (prio 1 / A1)',
     doen: 'What should happen?', doenUitleg: 'Turn on what you want. Everything that is off is skipped. The event v_p2000_alarm always fires for your own automations.',
     lampen: '💡 Lights on', lampenUitleg: 'These lights or switches turn on at an alarm. Colour and brightness only work on lights that support it.',
@@ -97,7 +97,7 @@ const T = {
     geenCaps: 'Noch keine Codes gewählt.', regio: 'Region…', dienst: 'Dienst…', post: 'Wache / Ort…', capzoek: '…oder suchen (Ort, Beschreibung, Nummer)', alles: 'Alles dieser Wache',
     hand: 'Pager-Code eingeben', toevoegen: 'Hinzufügen', niets: 'Nichts gefunden.',
     gebied: 'Gebiet', gebiedUitleg: 'Alle Meldungen im Gebiet. Zuerst eine Adresse eingeben, dann Kreis oder Rechteck und Größe wählen. Mit den Pfeilen verschiebst du die Mitte.',
-    gebiedAan: 'Gebiet verwenden', adres: 'Adresse oder Ort', cirkel: 'Kreis', rechthoek: 'Rechteck', straal: 'Radius', breedte: 'Breite (West-Ost)', hoogte: 'Höhe (Nord-Süd)',
+    gebiedAan: 'Gebiet verwenden', adres: 'Adresse oder Ort', cirkel: 'Kreis', rechthoek: 'Rechteck', veelhoek: 'Gezeichnet', veelhoekHA: 'Die Punkte dieses Gebiets änderst du in der V-P2000-App oder auf p2000.v-service.nl (Punkte auf der Karte ziehen).', precies: 'Nur mit genauer Adresse (nicht schon auf der Ortsmitte)', straal: 'Radius', breedte: 'Breite (West-Ost)', hoogte: 'Höhe (Nord-Süd)',
     diensten: 'Nur diese Dienste (keiner = alle):', prio1: 'Nur Eilmeldungen (Prio 1 / A1)',
     doen: 'Was soll passieren?', doenUitleg: 'Schalte ein, was du willst. Alles Ausgeschaltete wird übersprungen. Für eigene Automationen wird immer das Event v_p2000_alarm ausgelöst.',
     lampen: '💡 Licht an', lampenUitleg: 'Diese Lampen oder Schalter gehen bei einem Alarm an. Farbe und Helligkeit nur bei Lampen, die das können.',
@@ -140,7 +140,14 @@ function afstand(lat1, lon1, lat2, lon2) {
   const a = Math.sin((lat2 - lat1) * RAD / 2) ** 2 + Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin((lon2 - lon1) * RAD / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(a));
 }
+function inVeelhoek(pts, x, y) {
+  if (!Array.isArray(pts) || pts.length < 3) return false;
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; }
+  return c;
+}
 function gebiedVorm(b) {
+  if (b.vorm === 'veelhoek' && Array.isArray(b.punten) && b.punten.length >= 3) return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...b.punten, b.punten[0]]] } };
   if (b.vorm === 'rechthoek') {
     const h = dLat(b.hoogte_m / 2), w = dLon(b.breedte_m / 2, b.lat);
     return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[b.lon - w, b.lat - h], [b.lon + w, b.lat - h], [b.lon + w, b.lat + h], [b.lon - w, b.lat + h], [b.lon - w, b.lat - h]]] } };
@@ -155,8 +162,8 @@ function pastInBlokken(m, blokken) {
   for (const b of blokken) {
     if (!b.actief || (b.alleen_prio1 && !p1)) continue;
     if (b.capcodes?.length && m.capcodes.some(c => b.capcodes.includes(c.code))) return b;
-    if (b.lat != null && m.lat != null && (!b.disciplines?.length || b.disciplines.includes(soortVan(m)))) {
-      const ok = b.vorm === 'rechthoek'
+    if (b.lat != null && m.lat != null && (!b.disciplines?.length || b.disciplines.includes(soortVan(m))) && (!b.gebied_precies || m.geo !== 'plaats')) {
+      const ok = b.vorm === 'veelhoek' ? inVeelhoek(b.punten, m.lon, m.lat) : b.vorm === 'rechthoek'
         ? afstand(b.lat, b.lon, m.lat, b.lon) <= b.hoogte_m / 2 && afstand(m.lat, b.lon, m.lat, m.lon) <= b.breedte_m / 2
         : afstand(b.lat, b.lon, m.lat, m.lon) <= b.straal_m;
       if (ok) return b;
@@ -519,7 +526,7 @@ class VP2000Panel extends HTMLElement {
     el.innerHTML = this.blokken.map((b, i) => {
       const a = b.acties || {}, delen = [];
       if (b.capcodes?.length) delen.push(`${b.capcodes.length} capcode${b.capcodes.length > 1 ? 's' : ''}`);
-      if (b.lat != null) delen.push(`${b.vorm === 'rechthoek' ? `${b.breedte_m / 1000} × ${b.hoogte_m / 1000} km` : `${b.straal_m / 1000} km`} ${this.t('rond')} ${b.adres || this.t('punt')}`);
+      if (b.lat != null) delen.push(b.vorm === 'veelhoek' ? `⬠ ${this.t('veelhoek')} · ${b.adres || this.t('punt')}` : `${b.vorm === 'rechthoek' ? `${b.breedte_m / 1000} × ${b.hoogte_m / 1000} km` : `${b.straal_m / 1000} km`} ${this.t('rond')} ${b.adres || this.t('punt')}`);
       const ic = [a.lampen?.aan ? (Object.values(a.lampen.per || {}).some(p => p.knipperen) ? '🚨' : '💡') : '', a.lichtkrant?.aan ? '🔤' : '', a.tv?.aan ? '📺' : '', a.omroep?.aan ? '🔊' : '', a.telefoon?.aan ? '📱' : '', a.script?.aan ? '▶' : '', a.voorwaarde?.alleen_thuis ? '🏠' : ''].join(' ');
       return `<div class="blok${b.actief ? '' : ' uit'}" data-i="${i}">${admin ? `<div class="pijl"><button data-op="${i}" ${i ? '' : 'disabled'}>▲</button><button data-neer="${i}" ${i < this.blokken.length - 1 ? '' : 'disabled'}>▼</button></div>` : ''}
         <div class="bmid"><div class="bnaam">${esc(b.naam)}</div><div class="binfo">${esc(delen.join(' · '))}</div></div><div>${ic}</div></div>`;
@@ -596,7 +603,10 @@ class VP2000Panel extends HTMLElement {
         <div id="gVelden" ${b.lat != null ? '' : 'hidden'}>
           <div class="zoekadres"><input type="search" id="gAdres" placeholder="${t('adres')}" value="${esc(b.adres)}"><div class="adresres" id="gRes"></div></div>
           <div class="rij wrap"><label class="schakel"><input type="radio" name="vorm" value="cirkel" ${b.vorm !== 'rechthoek' ? 'checked' : ''}> ◯ ${t('cirkel')}</label>
-            <label class="schakel"><input type="radio" name="vorm" value="rechthoek" ${b.vorm === 'rechthoek' ? 'checked' : ''}> ▭ ${t('rechthoek')}</label></div>
+            <label class="schakel"><input type="radio" name="vorm" value="rechthoek" ${b.vorm === 'rechthoek' ? 'checked' : ''}> ▭ ${t('rechthoek')}</label>
+            ${b.vorm === 'veelhoek' ? `<label class="schakel"><input type="radio" name="vorm" value="veelhoek" checked> ⬠ ${t('veelhoek')}</label>` : ''}</div>
+          ${b.vorm === 'veelhoek' ? `<p class="zacht klein" id="veelUitleg">${t('veelhoekHA')}</p>` : ''}
+          <label class="schakel"><input type="checkbox" name="gebied_precies" ${b.gebied_precies ? 'checked' : ''}> ${t('precies')}</label>
           <div class="kaartmetpijl"><div class="minikaart" id="mini"></div><div class="schuif" id="schuif"><button type="button" data-r="n">▲</button><div><button type="button" data-r="w">◀</button><button type="button" data-r="o">▶</button></div><button type="button" data-r="z">▼</button></div></div>
           <div id="mC">${maat('rS', 'straal', 100, 50000)}</div>
           <div id="mR">${maat('rB', 'breedte', 200, 100000)}${maat('rH', 'hoogte', 200, 100000)}</div>
@@ -685,7 +695,7 @@ class VP2000Panel extends HTMLElement {
     const VELD = { rS: 'straal_m', rB: 'breedte_m', rH: 'hoogte_m' };
     const maten = () => {
       for (const [id, k] of Object.entries(VELD)) { $('#' + id).value = b[k]; $('#' + id + 'Km').value = (b[k] / 1000).toFixed(1); }
-      $('#mC').hidden = b.vorm === 'rechthoek'; $('#mR').hidden = b.vorm !== 'rechthoek';
+      $('#mC').hidden = b.vorm !== 'cirkel'; $('#mR').hidden = b.vorm !== 'rechthoek';
     };
     let ct;
     // maat wijzigen: altijd rond het middelpunt; kaart blijft gecentreerd en zoomt mee
@@ -694,7 +704,7 @@ class VP2000Panel extends HTMLElement {
       maten(); tekenG();
       clearTimeout(ct); ct = setTimeout(() => { if (mini && b.lat != null) mini.easeTo({ center: [b.lon, b.lat], zoom: zoom(), duration: 250 }); }, 200);
     };
-    const groot = () => (b.vorm === 'rechthoek' ? Math.max(b.breedte_m, b.hoogte_m) / 2 : b.straal_m);
+    const groot = () => (b.vorm === 'veelhoek' && b.punten ? Math.max(500, ...b.punten.map(([lo, la]) => afstand(b.lat, b.lon, la, lo))) : b.vorm === 'rechthoek' ? Math.max(b.breedte_m, b.hoogte_m) / 2 : b.straal_m);
     const zoom = () => Math.max(6, Math.min(15, 13.2 - Math.log2(groot() / 500)));
     let mini = null;
     const tekenG = () => mini?.getSource('g')?.setData({ type: 'FeatureCollection', features: b.lat != null ? [gebiedVorm(b)] : [] });
@@ -708,7 +718,7 @@ class VP2000Panel extends HTMLElement {
     maten();
     if (b.lat != null) setTimeout(initMini, 50);
     $('#gAan').onchange = e => { $('#gVelden').hidden = !e.target.checked; if (e.target.checked) setTimeout(initMini, 30); };
-    dlg.addEventListener('change', e => { if (e.target.name === 'vorm') { b.vorm = e.target.value; maten(); tekenG(); } });
+    dlg.addEventListener('change', e => { if (e.target.name === 'vorm') { b.vorm = e.target.value; maten(); tekenG(); } if (e.target.name === 'gebied_precies') b.gebied_precies = e.target.checked; });
     for (const id of Object.keys(VELD)) {
       $('#' + id).oninput = e => zetMaat(id, +e.target.value);
       $('#' + id + 'Km').onchange = e => zetMaat(id, parseFloat(String(e.target.value).replace(',', '.')) * 1000 || b[VELD[id]]);

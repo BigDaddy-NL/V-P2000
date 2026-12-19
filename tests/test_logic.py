@@ -110,6 +110,22 @@ def test_blokken_capcode_gebied_dienst():
     assert oud["slug"] == "kazerne" and oud["acties"] == {}
 
 
+def test_blokken_veelhoek_en_precies():
+    driehoek = [[4.92, 51.64], [4.97, 51.64], [4.945, 51.68]]
+    b = [{"slug": "vlak", "naam": "Vlak", "capcodes": [], "vorm": "veelhoek", "punten": driehoek, "lat": 51.653, "lon": 4.945, "actief": True},
+         {"slug": "precies", "naam": "Precies", "capcodes": [], "lat": 51.684, "lon": 4.944, "straal_m": 3000, "gebied_precies": True, "actief": True}]
+    items = [{"id": "1", "melding": "P 1 binnen vlak", "lat": "51.65", "lon": "4.945", "capcodes": []},
+             {"id": "2", "melding": "P 1 buiten vlak", "lat": "51.67", "lon": "4.93", "capcodes": []},
+             {"id": "3", "melding": "P 2 Waspik", "lat": "51.684", "lon": "4.944", "geo": "plaats", "capcodes": []},
+             {"id": "4", "melding": "P 2 Waspik adres", "lat": "51.685", "lon": "4.95", "geo": "adres", "capcodes": []}]
+    ev = {e["id"]: e for e in logic.find_blok_matches(items, b)}
+    assert ev["1"]["groep"] == "vlak"
+    assert ev["2"]["groepen"] == ["precies"]  # buiten het vlak (wel in de cirkel; zonder geo = adres van AlarmeringDroid)
+    assert "3" not in ev  # alleen het midden van de plaats bekend: nog niet
+    assert ev["4"]["groep"] == "precies"
+    assert logic.server_item({"id": 5, "tekst": "x", "geo": "plaats", "lat": 51.6, "lon": 4.9})["geo"] == "plaats"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

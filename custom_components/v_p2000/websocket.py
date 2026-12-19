@@ -36,7 +36,10 @@ BLOK_SCHEMA = vol.Schema({
     vol.Optional("capcodes", default=[]): vol.All([_CAPCODE], vol.Length(max=200)),
     vol.Optional("lat"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=50.5, max=53.8))),
     vol.Optional("lon"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=3.2, max=7.3))),
-    vol.Optional("vorm", default="cirkel"): vol.In(["cirkel", "rechthoek"]),
+    vol.Optional("vorm", default="cirkel"): vol.In(["cirkel", "rechthoek", "veelhoek"]),
+    # zelf getekend gebied (punten [lon, lat]) en "alleen met een precies adres" (ronde 18; tekenen gebeurt in de app)
+    vol.Optional("punten"): vol.Any(None, vol.All([vol.All([vol.Coerce(float)], vol.Length(min=2, max=2))], vol.Length(min=3, max=40))),
+    vol.Optional("gebied_precies", default=False): bool,
     vol.Optional("straal_m"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=100, max=100000))),
     vol.Optional("breedte_m"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=100, max=200000))),
     vol.Optional("hoogte_m"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=100, max=200000))),

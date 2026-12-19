@@ -27,7 +27,9 @@ Daarnaast:
 
 ## Installeren
 
-**Via HACS (aanbevolen):** HACS → ⋮ → *Aangepaste repositories* → voeg de URL van deze repository toe als type *Integratie*. Zoek daarna op **V-P2000** en installeer.
+**Via HACS (aanbevolen):** open HACS, zoek op **V-P2000** en installeer.
+
+**Vind je hem niet in HACS?** HACS → ⋮ → *Aangepaste repositories* → voeg `https://github.com/BigDaddy-NL/V-P2000` toe als type *Integratie*. Zoek daarna op **V-P2000** en installeer.
 
 **Handmatig:** kopieer de map `custom_components/v_p2000` naar `config/custom_components/` van je Home Assistant.
 
