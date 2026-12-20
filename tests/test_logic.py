@@ -124,6 +124,8 @@ def test_blokken_veelhoek_en_precies():
     assert "3" not in ev  # alleen het midden van de plaats bekend: nog niet
     assert ev["4"]["groep"] == "precies"
     assert logic.server_item({"id": 5, "tekst": "x", "geo": "plaats", "lat": 51.6, "lon": 4.9})["geo"] == "plaats"
+    assert logic.soort_van({"melding": "P 1 562230 Letsel A59 Li - Maasroute Raamsdonk"}) == "Politie"
+    assert logic.soort_van({"melding": "P 1 BZB-01 Ongeval wegvervoer A59"}) == "Brandweer"
 
 
 if __name__ == "__main__":

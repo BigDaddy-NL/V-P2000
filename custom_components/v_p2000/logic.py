@@ -226,6 +226,8 @@ def soort_van(item: dict) -> str:
     for sleutel, soort in (("brandweer", "Brandweer"), ("ambulance", "Ambulance"), ("politie", "Politie"), ("knrm", "KNRM")):
         if sleutel in d:
             return soort
+    if re.match(r"^P\s?[1-3]\s+\d{4,7}\b", tekst, re.I):
+        return "Politie"  # "P 1 562230 Letsel …" = politie; brandweer heeft een regiocode ("P 1 BZB-01 …")
     if re.match(r"^(P|PRIO)\s?[1-3]\b", tekst, re.I):
         return "Brandweer"
     if re.match(r"^(A0|A1|A2|B1|B2)\b", tekst):
