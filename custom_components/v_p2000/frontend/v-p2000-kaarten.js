@@ -35,7 +35,8 @@ function inVeelhoek(pts, x, y) {
 const CSS = `:host{display:block}ha-card{overflow:hidden}.kop{display:flex;align-items:center;gap:8px;padding:12px 16px 4px;font-size:16px;font-weight:500}
 .kop img{width:22px;height:22px;border-radius:5px}.l{padding:4px 12px 12px;display:flex;flex-direction:column;gap:6px}
 .m{border-left:4px solid var(--divider-color,#2a3848);padding:6px 8px;border-radius:8px;background:var(--secondary-background-color,#1f2b39)}
-.m.p1{border-left-color:#e5484d}.m.p2{border-left-color:#f0883e}.m.p3{border-left-color:#4c9aff}
+.m.d-brandweer{border-left:6px solid #e5484d}.m.d-ambulance{border-left:6px solid #f2c200}.m.d-politie{border-left:6px solid #3b82f6}.m.d-lifeliner{border-left:6px solid #a855f7}.m.d-knrm{border-left:6px solid #ff8a1f}.m.d-overig{border-left:6px solid #8a8a8a}
+.m .pr{border:2px solid transparent;border-radius:5px;padding:0 5px;opacity:.75}.m.p1 .pr{background:var(--primary-text-color,#fff);color:var(--card-background-color,#111);opacity:1}.m.p2 .pr{border-color:var(--primary-text-color,#fff);opacity:1}
 .r{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.pr{font-weight:700;font-size:12px;padding:0 5px;border-radius:4px;background:var(--divider-color,#2a3848)}
 .p1 .pr{background:#e5484d;color:#fff}.p2 .pr{background:#f0883e;color:#111}.pl{font-weight:600}.t{margin-left:auto;color:var(--secondary-text-color);font-size:12px}
 .tx{margin:2px 0 0;overflow-wrap:anywhere}.rw{margin:1px 0 0;color:var(--secondary-text-color);font-size:12px;overflow-wrap:anywhere}.leeg{color:var(--secondary-text-color);padding:8px 4px}
@@ -72,7 +73,7 @@ class Lijst extends Basis {
     this.shadowRoot.getElementById('l').innerHTML = l.length ? l.map(m => {
       const p = /^(A0|A1|P1)$/.test(m.prio) ? 'p1' : /^(A2|P2)$/.test(m.prio) ? 'p2' : m.prio ? 'p3' : '';
       const titel = m.titel || m.leesbaar || m.tekst;
-      return `<div class="m ${p}"><div class="r"><span>${ICOON[soortVan(m)]}</span>${m.prio ? `<span class="pr">${esc(m.prio)}</span>` : ''}<span class="pl">${esc(m.plaats || '')}</span><span class="t">${esc(tijd(m.ontvangen, this._hass))}</span></div>
+      return `<div class="m ${p} d-${soortVan(m).toLowerCase()}"><div class="r"><span>${ICOON[soortVan(m)]}</span>${m.prio ? `<span class="pr">${esc(m.prio)}</span>` : ''}<span class="pl">${esc(m.plaats || '')}</span><span class="t">${esc(tijd(m.ontvangen, this._hass))}</span></div>
         <p class="tx">${esc(titel)}</p>${this.config.ruw && titel !== m.tekst ? `<p class="rw">${esc(m.tekst)}</p>` : ''}</div>`;
     }).join('') : `<div class="leeg">${esc(n.leeg)}</div>`;
   }
@@ -96,7 +97,7 @@ class Kaart extends Basis {
       const pijl = kl => { const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.translate(24, 24); g.fillStyle = kl; g.strokeStyle = '#0f1720'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -18); g.lineTo(12, 14); g.lineTo(0, 7); g.lineTo(-12, 14); g.closePath(); g.stroke(); g.fill(); return g.getImageData(0, 0, 48, 48); };
       for (const [s, kl] of Object.entries({ Lifeliner: '#ffd60a', Politie: '#4c9aff', Defensie: '#7bd389', Helikopter: '#e6edf3' })) this.k.addImage('heli-' + s, pijl(kl));
       this.k.addSource('m', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      this.k.addLayer({ id: 'm', type: 'circle', source: 'm', paint: { 'circle-color': ['interpolate', ['linear'], ['get', 'l'], 0, '#ff3b3b', 0.15, '#ff9a3b', 0.45, '#e8d44d', 1, '#8a97a6'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 5, 13, 10], 'circle-stroke-color': '#0f1720', 'circle-stroke-width': 1 } });
+      this.k.addLayer({ id: 'm', type: 'circle', source: 'm', paint: { 'circle-color': ['match', ['get', 'd'], 'Brandweer', '#e5484d', 'Ambulance', '#f2c200', 'Politie', '#3b82f6', 'Lifeliner', '#a855f7', 'KNRM', '#ff8a1f', '#8a8a8a'], 'circle-opacity': ['interpolate', ['linear'], ['get', 'l'], 0, 0.95, 1, 0.35], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 5, 13, 10], 'circle-stroke-color': '#0f1720', 'circle-stroke-width': 1 } });
       this.k.addSource('h', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       this.k.addLayer({ id: 'h', type: 'symbol', source: 'h', layout: { 'icon-image': ['get', 'i'], 'icon-size': 0.5, 'icon-rotate': ['get', 'k'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'text-field': ['get', 't'], 'text-size': 10, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#e6edf3', 'text-halo-color': '#0f1720', 'text-halo-width': 1.5 } });
       this.k.on('click', 'm', e => { const m = this.meldingen.get(e.features[0].properties.id); if (m) new maplibregl.Popup({ maxWidth: '260px' }).setLngLat([m.lon, m.lat]).setHTML(`<b>${ICOON[soortVan(m)]} ${esc(m.prio)} ${esc(m.plaats)}</b><br>${esc(m.titel || m.tekst)}`).addTo(this.k); });
@@ -109,7 +110,7 @@ class Kaart extends Basis {
     for (const m of this.meldingen.values()) {
       const t = Date.parse(m.ontvangen);
       if (m.lat == null || nu - t > v || !this.past(m)) continue;
-      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [m.lon, m.lat] }, properties: { id: m.id, l: Math.min(1, (nu - t) / v) } });
+      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [m.lon, m.lat] }, properties: { id: m.id, l: Math.min(1, (nu - t) / v), d: soortVan(m) } });
     }
     f.sort((a, b) => b.properties.l - a.properties.l);
     this.k.getSource('m').setData({ type: 'FeatureCollection', features: f });

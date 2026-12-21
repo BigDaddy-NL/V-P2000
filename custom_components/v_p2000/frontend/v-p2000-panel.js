@@ -430,7 +430,7 @@ class VP2000Panel extends HTMLElement {
     const mijn = this.blokken.length ? pastInBlokken(m, this.blokken) : null;
     const prio = /^(A0|A1|P1)$/.test(m.prio) ? 'p1' : /^(A2|P2)$/.test(m.prio) ? 'p2' : m.prio ? 'p3' : '';
     const titel = m.titel || m.leesbaar || m.tekst, n = m.capcodes.length;
-    return `<article class="melding ${prio}${mijn ? ' mijn' : ''}"><div class="mkop"><span>${ICOON[soortVan(m)]}</span>${m.prio ? `<span class="prio">${esc(m.prio)}</span>` : ''}
+    return `<article class="melding ${prio} d-${soortVan(m).toLowerCase()}${mijn ? ' mijn' : ''}"><div class="mkop"><span class="dicoon">${ICOON[soortVan(m)]}</span>${m.prio ? `<span class="prio">${esc(m.prio)}</span>` : ''}
       <span class="plaats">${esc(m.plaats || m.regio || '')}</span>${mijn ? `<span class="mijnlabel">● ${esc(mijn.naam)}</span>` : ''}<span class="tijd">${esc(this.tijd(m.ontvangen))}</span></div>
       <p class="mtekst">${esc(titel)}</p>${titel !== m.tekst ? `<p class="mruw">${esc(m.tekst)}</p>` : ''}
       ${n ? `<details class="mcaps"><summary>${m.voertuigen?.length ? `🚒 ${m.voertuigen.length} · ` : ''}${n} capcode${n === 1 ? '' : 's'}</summary>
@@ -464,7 +464,7 @@ class VP2000Panel extends HTMLElement {
       k.addLayer({ id: 'gebieden', type: 'line', source: 'gebieden', paint: { 'line-color': '#e5484d', 'line-width': 1.5, 'line-dasharray': [2, 2] } });
       k.addSource('m', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       k.addLayer({ id: 'm', type: 'circle', source: 'm', paint: {
-        'circle-color': ['interpolate', ['linear'], ['get', 'l'], 0, '#ff3b3b', 0.15, '#ff9a3b', 0.45, '#e8d44d', 1, '#8a97a6'],
+        'circle-color': ['match', ['get', 'd'], 'Brandweer', '#e5484d', 'Ambulance', '#f2c200', 'Politie', '#3b82f6', 'Lifeliner', '#a855f7', 'KNRM', '#ff8a1f', '#8a8a8a'],
         'circle-opacity': ['interpolate', ['linear'], ['get', 'l'], 0, 0.95, 1, 0.45],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 5, 13, 10], 'circle-stroke-color': '#0f1720', 'circle-stroke-width': 1 } });
       k.addSource('h', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -491,7 +491,7 @@ class VP2000Panel extends HTMLElement {
     for (const m of this.kaartMeldingen?.values() || []) {
       const tm = Date.parse(m.ontvangen);
       if (m.lat == null || nu - tm > venster || !this.past(m)) continue;
-      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [m.lon, m.lat] }, properties: { id: m.id, l: Math.min(1, (nu - tm) / venster) } });
+      f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [m.lon, m.lat] }, properties: { id: m.id, l: Math.min(1, (nu - tm) / venster), d: soortVan(m) } });
     }
     f.sort((a, b) => b.properties.l - a.properties.l);
     k.getSource('m').setData({ type: 'FeatureCollection', features: f });

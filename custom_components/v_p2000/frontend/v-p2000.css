@@ -188,3 +188,12 @@ fieldset .rij.wrap select { flex: 1 1 140px; min-width: 0; }
 .maatrij { display: flex; align-items: center; gap: 6px; }
 .maatrij input[type=text] { width: 90px; flex: none; text-align: right; background: #0b1118; border: 1px solid var(--rand); border-radius: 8px; padding: 6px 8px; color: var(--tekst); }
 .maatrij button { width: 36px; height: 34px; padding: 0; font-size: 18px; }
+
+/* kleur per dienst + prioriteit als markering (zelfde als de webapp) */
+.melding.d-brandweer { --dk: #e5484d; } .melding.d-ambulance { --dk: #f2c200; } .melding.d-politie { --dk: #3b82f6; } .melding.d-lifeliner { --dk: #a855f7; } .melding.d-knrm { --dk: #ff8a1f; } .melding.d-overig { --dk: #8a8a8a; }
+.melding[class*=" d-"] { border-left: 6px solid var(--dk); }
+.melding .dicoon { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--dk, var(--rand)) 28%, transparent); border: 2px solid var(--dk, var(--rand)); font-size: 14px; line-height: 1; }
+.melding .prio { background: transparent; border: 2px solid transparent; color: var(--zacht); }
+.melding.p1 .prio { background: var(--tekst); color: var(--kaart); border-color: var(--tekst); }
+.melding.p2 .prio { border-color: var(--tekst); color: var(--tekst); }
+.melding.p1 .mtekst { font-weight: 700; }
