@@ -1,8 +1,12 @@
 """Constants for V-P2000."""
 
+import json
+import pathlib
+
 DOMAIN = "v_p2000"
 NAME = "V-P2000"
-VERSION = "2.8.4"
+# from manifest.json: also used to refresh the panel and cards in the browser after an update
+VERSION = json.loads(pathlib.Path(__file__).with_name("manifest.json").read_text(encoding="utf-8"))["version"]
 
 EVENT_ALARM = f"{DOMAIN}_alarm"
 

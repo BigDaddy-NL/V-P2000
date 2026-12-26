@@ -128,6 +128,15 @@ def test_blokken_veelhoek_en_precies():
     assert logic.soort_van({"melding": "P 1 BZB-01 Ongeval wegvervoer A59"}) == "Brandweer"
 
 
+def test_versie_uit_manifest():
+    map_ = _path.parent
+    spec = importlib.util.spec_from_file_location("v_p2000_const", map_ / "const.py")
+    const = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(const)
+    assert f'"version": "{const.VERSION}"' in (map_ / "manifest.json").read_text(encoding="utf-8")
+    assert const.VERSION in const.USER_AGENT
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
