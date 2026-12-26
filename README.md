@@ -1,55 +1,95 @@
-# V-P2000
+# V-P2000 voor Home Assistant
 
-Snelle P2000-alarmering in Home Assistant, **visueel in te stellen**: licht aan, omroep op je speakers, een melding op je telefoon of een lichtkrant, zodra jouw capcodes of jouw buurt worden opgeroepen.
+**Word je post of je buurt opgeroepen? Dan gaat thuis het licht aan, hoor je de melding op je speakers en zie je hem op je telefoon of tv.**
+Gratis, en alles stel je in met vinkjes. Je hoeft niets te programmeren.
 
-> **Let op:** V-P2000 is een extraatje naast je pieper, geen vervanging. Vertrouw voor je alarmering altijd op je pieper.
+<p>
+<img src="https://raw.githubusercontent.com/BigDaddy-NL/V-P2000/main/docs/meldingen.png" width="270" alt="Lijst met live meldingen">
+<img src="https://raw.githubusercontent.com/BigDaddy-NL/V-P2000/main/docs/acties.png" width="270" alt="Aanvinken wat er moet gebeuren">
+</p>
 
-De meldingen komen live van de V-P2000-dienst (https://p2000.v-service.nl), met [AlarmeringDroid](https://beta.alarmeringdroid.nl) als automatische terugval. Op https://p2000.v-service.nl vind je ook de webapp en de Android-app.
+## In 3 stappen aan de slag
 
-## Home Assistant-integratie
+1. **Installeren** – Open in Home Assistant de **Marketplace** (heette eerder HACS), zoek **V-P2000** en installeer. Herstart daarna Home Assistant.
+2. **Toevoegen** – *Instellingen → Apparaten & diensten → Integratie toevoegen → V-P2000*. Alles staat al goed ingevuld.
+3. **Kiezen** – Klik links in het menu op **P2000**, dan op **Blokken → Blok toevoegen**. Kies je post of je buurt en vink aan wat er moet gebeuren. Met **Test dit blok** zie je meteen of het werkt.
 
-Na installeren staat er een paneel **P2000** in de zijbalk, met dezelfde look als de app:
-- **Live** en **Kaart** (met helikopters), te filteren per dienst of op je eigen blokken.
-- **Blokken**: capcodes (uit de lijst of zelf ingevuld) en/of een gebied (cirkel of rechthoek). Per blok kies je **wat er moet gebeuren**,
-  elk onderdeel apart aan of uit, met een ⓘ voor uitleg:
-  - 💡 lampen aan (kleur, helderheid, knipperen), automatisch weer uit na een tijd, of juist niet, en eventueel alleen als het donker is
-  - 🔊 omroep op je speakers (stem, volume, leesbare of ruwe tekst, herhalen)
-  - 📱 melding op je telefoon via de HA-app (ook door "stil" heen)
-  - ▶ een script of scène starten
-  - 🏠 alleen als er iemand thuis is
-  - een **testknop** die het meteen laat zien
-- **Dashboardkaarten**: *V-P2000 – P2000 meldingen* en *V-P2000 – P2000 kaart*. Toevoegen via **Kaart toevoegen** en instellen met vinkjes.
+> **Let op:** V-P2000 is een extraatje naast je pieper, geen vervanging.
 
-Daarnaast:
-- De meldingen komen **live** van de V-P2000-server. Valt die langer dan 20 seconden weg, dan neemt [AlarmeringDroid](https://beta.alarmeringdroid.nl) het over. Een melding gaat nooit dubbel af.
-- Voor eigen automations gaat bij elke nieuwe oproep in een blok het event `v_p2000_alarm` af. Na een herstart worden alleen meldingen omgeroepen die hooguit 5 minuten oud zijn.
-- Dienst **V-P2000: Licht aan laten** zet het automatisch uitdoen van de lampen stop (bijvoorbeeld als je thuis bent).
+## Wat kan het?
 
-## Installeren
+**Kiezen waarvoor je gewaarschuwd wordt**
+- 📟 Je eigen post: kies hem uit de lijst, of vul zelf capcodes in
+- 📍 Een gebied op de kaart: cirkel, rechthoek of zelf getekend
+- 🚒 Alleen bepaalde diensten, of alleen spoed
 
-**Via HACS (aanbevolen):** open HACS, zoek op **V-P2000** en installeer.
+**Wat er dan gebeurt**
+- 💡 Lampen aan of laten knipperen, en vanzelf weer uit. Als je wilt alleen in het donker
+- 🔊 Melding voorgelezen op je speakers
+- 📱 Bericht op je telefoon, ook als die op stil staat
+- 📺 Melding met kaart en rijroute op je tv
+- 🔤 Tekst op een lichtkrant
+- ▶️ Een eigen script of scène starten
+- 🏠 Als je wilt alleen wanneer er iemand thuis is
 
-**Vind je hem niet in HACS?** HACS → ⋮ → *Aangepaste repositories* → voeg `https://github.com/BigDaddy-NL/V-P2000` toe als type *Integratie*. Zoek daarna op **V-P2000** en installeer.
+**Meekijken**
+- Live lijst en kaart met alle meldingen van Nederland, ook met helikopters
+- Kaarten voor je eigen dashboard
 
-**Handmatig:** kopieer de map `custom_components/v_p2000` naar `config/custom_components/` van je Home Assistant.
+**Ook handig**
+- Er is een [gratis app en website](https://p2000.v-service.nl). Koppel je die, dan staan je blokken op beide plekken gelijk
+- Je kunt voertuignummers een eigen naam geven
+- Valt onze server weg, dan neemt een andere bron het vanzelf over
 
-Herstart daarna Home Assistant.
+## Vragen?
 
-## Instellen
+<details><summary>Ik zie geen Marketplace</summary>
 
-*Instellingen → Apparaten & diensten → Integratie toevoegen → V-P2000*
+Dan heb je een oudere Home Assistant (van vóór november 2026). Werk die bij, of gebruik [HACS](https://hacs.xyz) en zoek daar op **V-P2000**.
+Staat hij er niet tussen? Kies in HACS ⋮ → *Aangepaste repositories*, plak `https://github.com/BigDaddy-NL/V-P2000` en kies type *Integratie*.
+</details>
 
-Je vult alleen de bron in (de V-P2000-server staat al ingevuld). Daarna open je het paneel **P2000** in de zijbalk en kies je **＋ Blok toevoegen**.
-Had je al groepen van een eerdere versie? Die worden vanzelf blokken (zonder acties); je bestaande automations blijven werken.
+<details><summary>Het licht gaat uit terwijl ik thuis ben</summary>
 
-## Entiteiten
+Zet in je blok bij de lampen "Automatisch weer uit" op 0, of gebruik de actie **V-P2000: Licht aan laten** op een knop.
+</details>
+
+<details><summary>De tv laat niets zien</summary>
+
+Dit werkt met tv's en sticks met Cast (Chromecast, Google TV en veel andere merken). Klik in je blok bij *Melding op de TV* één keer op **TV-scherm klaarzetten in HA**.
+</details>
+
+<details><summary>Ik heb een eigen P2000-ontvanger (SDR-stick)</summary>
+
+Leuk! Meld hem aan onder **Blokken → Eigen SDR-ontvanger**. Zie de [handleiding](https://p2000.v-service.nl/sdr).
+</details>
+
+Kom je er niet uit, of mist er iets? [Stel je vraag hier](https://github.com/BigDaddy-NL/V-P2000/issues).
+
+**Blij met V-P2000?** Geef rechtsboven een ⭐ of vertel het een collega. Zo vinden anderen het ook.
+
+---
+
+<details><summary><b>Voor gevorderden:</b> entiteiten, eigen automations en handmatig installeren</summary>
+
+### Entiteiten
 
 | Entiteit | Wat |
 |---|---|
-| `sensor.v_p2000_<blok>` | Tijdstip van het laatste alarm van dat blok. De details staan in de attributen. |
-| `binary_sensor.v_p2000_verbinding` | Gaat **uit** als de server én AlarmeringDroid een minuut niet bereikbaar zijn; dan komen er geen alarmen door. Het attribuut `bron` laat zien welke bron nu werkt. |
+| `sensor.v_p2000_<blok>` | Tijdstip van het laatste alarm van dat blok; details staan in de attributen |
+| `binary_sensor.v_p2000_verbinding` | Gaat **uit** als er een minuut geen enkele bron bereikbaar is. Het attribuut `bron` toont welke bron nu werkt |
 
-## Event `v_p2000_alarm`
+### Acties
+
+| Actie | Wat |
+|---|---|
+| V-P2000: Testalarm | Test-event met `bron: test` |
+| V-P2000: Licht aan laten | Lampen gaan niet vanzelf uit |
+| V-P2000: TV blijven tonen / TV-melding stoppen | Melding op de tv laten staan of weghalen |
+
+### Event `v_p2000_alarm`
+
+Gaat bij elke oproep in een blok af, ook zonder aangevinkte acties. Na een herstart alleen voor meldingen van hooguit 5 minuten oud.
 
 | Veld | Voorbeeld |
 |---|---|
@@ -63,9 +103,7 @@ Had je al groepen van een eerdere versie? Die worden vanzelf blokken (zonder act
 | `id`, `groep_id` | id van de oproep en van de melding waar hij bij hoort |
 | `bron` | `server`, `alarmeringdroid` of `test` |
 
-**Testen:** *Ontwikkelaarshulpmiddelen → Acties → V-P2000: Testalarm* vuurt een test-event af, met `bron: test`.
-
-## Voorbeeld-automation
+### Voorbeeld-automation
 
 Licht aan, omroep op Sonos-speakers, en na 2 uur licht weer uit:
 
@@ -118,11 +156,10 @@ Tips:
 - Gebruik je eigen TTS-entiteit. Je vindt hem onder *Ontwikkelaarshulpmiddelen → Statussen*, filter op `tts.`.
 - `mode: queued` zorgt dat een tweede oproep, bijvoorbeeld een bijalarmering, niet verloren gaat.
 
-## Bijdragen en credits
+### Handmatig installeren
 
-- Meldingen: de V-P2000-dienst en [AlarmeringDroid](https://beta.alarmeringdroid.nl).
-- Capcodelijst: [p2000.bommel.net](https://p2000.bommel.net) (vrij te gebruiken).
-- Geïnspireerd op [ha_p2000](https://github.com/dutch-erik/ha_p2000).
-- Testen: `python3 tests/test_logic.py`.
+Kopieer de map `custom_components/v_p2000` naar `config/custom_components/` en herstart Home Assistant.
 
-Licentie: MIT, zie [LICENSE](LICENSE).
+</details>
+
+<sub>Meldingen: eigen ontvanger van V-P2000 en [AlarmeringDroid](https://beta.alarmeringdroid.nl) · Capcodelijst: [p2000.bommel.net](https://p2000.bommel.net) · Geïnspireerd op [ha_p2000](https://github.com/dutch-erik/ha_p2000) · Licentie: [MIT](LICENSE)</sub>

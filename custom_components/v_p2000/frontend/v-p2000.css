@@ -197,3 +197,7 @@ fieldset .rij.wrap select { flex: 1 1 140px; min-width: 0; }
 .melding.p1 .prio { background: var(--tekst); color: var(--kaart); border-color: var(--tekst); }
 .melding.p2 .prio { border-color: var(--tekst); color: var(--tekst); }
 .melding.p1 .mtekst { font-weight: 700; }
+
+/* vraag na twee weken gebruik */
+a.knop { display: inline-block; background: #22303f; border: 1px solid #2a3848; border-radius: 8px; padding: 7px 12px; color: #e6edf3; text-decoration: none; }
+a.knop.hoofd { background: #c40000; border-color: #c40000; color: #fff; font-weight: 700; }

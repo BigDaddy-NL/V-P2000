@@ -19,7 +19,7 @@ const T = {
   nl: {
     live: 'Live', kaart: 'Kaart', blokken: 'Blokken', alleenMijn: 'Alleen mijn blokken', zoek: 'Zoek plaats of tekst', leeg: 'Geen meldingen.',
     Brandweer: 'Brandweer', Ambulance: 'Ambulance', Politie: 'Politie', Lifeliner: 'Lifeliner', KNRM: 'KNRM', Overig: 'Overig',
-    terug: 'Terugkijken', helis: 'Helikopters', nu: 'nu', min: 'min', eenheden: 'eenheden',
+    tip: 'Je gebruikt V-P2000 nu een tijdje. Wat vind je ervan? Een ster op GitHub helpt anderen om het te vinden.', tipSter: '⭐ Ster geven', tipMist: '💬 Er mist iets', terug: 'Terugkijken', helis: 'Helikopters', nu: 'nu', min: 'min', eenheden: 'eenheden',
     bron_server: 'Live via de V-P2000-server', bron_ad: 'Via AlarmeringDroid (terugval)', bron_geen: 'Geen verbinding',
     blokkenUitleg: 'Een blok is één bron die je wilt volgen: capcodes van je post, een gebied rond een adres, of allebei. Per blok kies je wat er in huis moet gebeuren. Het bovenste blok gaat voor als een melding in meerdere blokken past.',
     geenBlokken: 'Nog geen blokken. Voeg er een toe.', nieuw: '＋ Blok toevoegen', alleenLezen: 'Alleen een beheerder kan blokken wijzigen.',
@@ -54,7 +54,7 @@ const T = {
   en: {
     live: 'Live', kaart: 'Map', blokken: 'Blocks', alleenMijn: 'Only my blocks', zoek: 'Search place or text', leeg: 'No alerts.',
     Brandweer: 'Fire', Ambulance: 'Ambulance', Politie: 'Police', Lifeliner: 'Lifeliner', KNRM: 'Lifeboat', Overig: 'Other',
-    terug: 'Look back', helis: 'Helicopters', nu: 'now', min: 'min', eenheden: 'units',
+    tip: 'You have been using V-P2000 for a while. What do you think? A star on GitHub helps others find it.', tipSter: '⭐ Give a star', tipMist: '💬 Something is missing', terug: 'Look back', helis: 'Helicopters', nu: 'now', min: 'min', eenheden: 'units',
     bron_server: 'Live via the V-P2000 server', bron_ad: 'Via AlarmeringDroid (fallback)', bron_geen: 'No connection',
     blokkenUitleg: 'A block is one source you want to follow: your station\'s pager codes, an area around an address, or both. Per block you choose what should happen at home. The top block wins when an alert matches several.',
     geenBlokken: 'No blocks yet. Add one.', nieuw: '＋ Add block', alleenLezen: 'Only an administrator can change blocks.',
@@ -87,7 +87,7 @@ const T = {
     sdr: '📡 Own SDR receiver', sdrUitleg: 'Have an SDR stick with an antenna? Then you receive P2000 yourself and help the network: alerts arrive faster. After signing up you get a key for the receiver software (Docker or Raspberry Pi, see the guide). Your receiver starts on trial; the admin switches it on afterwards.', sdrNaam: 'Name (e.g. Attic)', sdrPlaats: 'Place', sdrAanmelden: 'Sign up', sdrSleutel: 'Key for your receiver (shown only once, keep it safe):', sdr_aangevraagd: 'trial, awaiting approval', sdr_actief: 'active ✓', sdr_geweigerd: 'not approved', sdrProef: 'trial alerts', sdrBevestigd: 'confirmed', sdrWeg: 'Remove', sdrHandleiding: 'Receiver guide', sdrWegVraag: 'Remove this receiver? Its key will stop working.',
   },
   de: {
-    live: 'Live', kaart: 'Karte', blokken: 'Blöcke', alleenMijn: 'Nur meine Blöcke', zoek: 'Ort oder Text suchen', leeg: 'Keine Meldungen.',
+    live: 'Live', tip: 'Du nutzt V-P2000 nun eine Weile. Wie findest du es? Ein Stern auf GitHub hilft anderen, es zu finden.', tipSter: '⭐ Stern geben', tipMist: '💬 Etwas fehlt', kaart: 'Karte', blokken: 'Blöcke', alleenMijn: 'Nur meine Blöcke', zoek: 'Ort oder Text suchen', leeg: 'Keine Meldungen.',
     Brandweer: 'Feuerwehr', Ambulance: 'Rettungsdienst', Politie: 'Polizei', Lifeliner: 'Lifeliner', KNRM: 'Seenotrettung', Overig: 'Sonstige',
     terug: 'Zurückblicken', helis: 'Hubschrauber', nu: 'jetzt', min: 'Min.', eenheden: 'Einheiten',
     bron_server: 'Live über den V-P2000-Server', bron_ad: 'Über AlarmeringDroid (Rückfall)', bron_geen: 'Keine Verbindung',
@@ -218,7 +218,7 @@ class VP2000Panel extends HTMLElement {
         <div class="vinklijst" id="soorten"></div>
       </div>
       <main>
-        <section class="tab" id="tab-live"><div class="lijst" id="lijst"></div><p class="leeg" id="lijstLeeg" hidden>${esc(this.t('leeg'))}</p></section>
+        <section class="tab" id="tab-live"><div class="kaartje" id="tip" hidden style="margin:10px 12px"><p style="margin:0 0 8px">${esc(this.t('tip'))}</p><div class="rij wrap"><a class="knop hoofd" data-tip href="https://github.com/BigDaddy-NL/V-P2000" target="_blank" rel="noopener">${esc(this.t('tipSter'))}</a><a class="knop" data-tip href="https://github.com/BigDaddy-NL/V-P2000/issues/new" target="_blank" rel="noopener">${esc(this.t('tipMist'))}</a><button data-tip aria-label="✕">✕</button></div></div><div class="lijst" id="lijst"></div><p class="leeg" id="lijstLeeg" hidden>${esc(this.t('leeg'))}</p></section>
         <section class="tab" id="tab-kaart" hidden>
           <div class="balk"><label>${esc(this.t('terug'))} <select id="venster">${[[0.25, '15 min'], [1, '1 h'], [3, '3 h'], [12, '12 h'], [24, '24 h'], [72, '3 d'], [168, '7 d']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
             <label class="schakel"><input type="checkbox" id="helis" checked> 🚁 ${esc(this.t('helis'))}</label></div>
@@ -245,7 +245,7 @@ class VP2000Panel extends HTMLElement {
             <div id="sdrLijst"></div>
             <div class="rij wrap"><input id="sdrNaam" maxlength="60" placeholder="${esc(this.t('sdrNaam'))}"><input id="sdrPlaats" maxlength="80" placeholder="${esc(this.t('sdrPlaats'))}"><button id="btnSdr">${esc(this.t('sdrAanmelden'))}</button></div>
             <div id="sdrSleutel" hidden><p class="zacht">${esc(this.t('sdrSleutel'))}</p><div class="sleutel" id="sdrSleutelTekst"></div><button data-kopieer="#sdrSleutelTekst">${esc(this.t('kopieer'))}</button></div>
-            <p class="klein"><a href="https://github.com/BigDaddy-NL/V-P2000/tree/main/sdr#readme" rel="noopener" target="_blank">${esc(this.t('sdrHandleiding'))}</a></p>
+            <p class="klein"><a href="https://p2000.v-service.nl/sdr" rel="noopener" target="_blank">${esc(this.t('sdrHandleiding'))}</a></p>
           </div>
           <p class="zacht klein" id="bronTekst"></p>
         </section>
@@ -279,9 +279,20 @@ class VP2000Panel extends HTMLElement {
   }
   disconnectedCallback() { this.stopStroom?.(); }
 
+  // één keer, na twee weken gebruik (met een blok): vragen wat iemand ervan vindt. Elke knop, ook het kruisje, haalt hem voorgoed weg.
+  toonTip() {
+    try {
+      const nu = Date.now(), sinds = +(localStorage.getItem('vp2k.sinds') || 0), el = this.querySelector('#tip');
+      if (!sinds) localStorage.setItem('vp2k.sinds', nu);
+      el.hidden = !sinds || nu - sinds < 14 * 864e5 || !this.blokken.length || !!localStorage.getItem('vp2k.tipKlaar');
+      el.querySelectorAll('[data-tip]').forEach(b => { b.onclick = () => { localStorage.setItem('vp2k.tipKlaar', '1'); el.hidden = true; }; });
+    } catch { /* geen opslag: dan niet vragen */ }
+  }
+
   async laadConfig() {
     this.cfg = await this.ws('v_p2000/config');
     this.blokken = this.cfg.blokken;
+    this.toonTip();
     const stip = this.querySelector('#stip');
     stip.className = 'stip ' + (this.cfg.bron ? 'ok' : 'fout');
     stip.title = this.t(this.cfg.bron === 'server' ? 'bron_server' : this.cfg.bron ? 'bron_ad' : 'bron_geen');
